@@ -11,8 +11,8 @@ Die Seite besteht aus **einer einzigen Datei** (`index.html`) ohne Abhängigkeit
 1. **Entdecken:** interaktives Experiment oder geführte Schritte, optional mit Erklärvideo (YouTube).
 2. **Regel formulieren:** Lückentext oder Auswahlfragen mit direkter Rückmeldung.
 3. **Merkheft-Eintrag:** gelb markierter Kasten mit Beispielen, der ins Merkheft abgeschrieben wird (Bestätigung per Häkchen).
-4. **Üben:** drei Niveaus (leicht, standard, plus) mit zufällig erzeugten Aufgaben, Tipps und Lösungsweg. Eine Aufgabe zählt nur, wenn sie ohne angezeigten Lösungsweg gelöst wird (Auswahlaufgaben im 1. Versuch, Rechenaufgaben spätestens im 2. Versuch).
-5. **Exit-Ticket:** drei Fragen aus einem Fragen-Pool in zufälliger Reihenfolge, je ein Versuch. Die Lösungen erscheinen erst in der Auswertung, bei einer Wiederholung kommen neue Fragen. Ab 2 von 3 richtig erscheint eine Check-in-Karte mit Datum, geübtem Niveau und Kontrollcode, und die nächste Station wird freigeschaltet.
+4. **Üben:** drei Niveaus (leicht, standard, plus) mit zufällig erzeugten Aufgaben, Tipps und Lösungsweg. Eine Aufgabe zählt nur, wenn sie ohne angezeigten Lösungsweg gelöst wird (Auswahlaufgaben im 1. Versuch, Rechenaufgaben spätestens im 2. Versuch). Bei Rechenaufgaben gilt die reine Zahl oder die Zahl mit der passenden Einheit; eine falsche Einheit (z. B. „0,5 cm“ statt m) wird als falsch gewertet.
+5. **Exit-Ticket:** drei Fragen aus einem Fragen-Pool in zufälliger Reihenfolge, je ein Versuch. Die Lösungen erscheinen erst in der Auswertung, bei einer Wiederholung ist mindestens eine Frage anders, sofern der Pool Alternativen bietet. Ab 2 von 3 richtig erscheint eine Check-in-Karte mit Datum, geübtem Niveau und Kontrollcode, und die nächste Station wird freigeschaltet.
 
 Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen, Drucken oder als PDF sichern.
 
@@ -97,9 +97,14 @@ const VIDEOS={
 };
 ```
 
+## Tests
+
+`node tests/regression.test.js` startet Regressionstests im Browser (Playwright, Chromium; nur Entwicklungswerkzeug, nicht Teil der Seite). Sie nutzen einen isolierten Browserspeicher, kontrollierte Zufallswerte und eine simulierte Uhr.
+
 ## Datenschutz
 
 - Es werden keine Namen oder Konten abgefragt und keine Daten an einen Server gesendet.
+- „Fortschritt zurücksetzen“ gilt für alle offenen Tabs des Browsers: Ein Tab mit veralteter Ansicht lädt sich bei der nächsten Speicherung neu und stellt gelöschten Fortschritt nicht wieder her.
 - Der Fortschritt (Station, erledigte Schritte, geübtes Niveau, Ergebnis, Datum, Kontrollcode) liegt nur im `localStorage` des jeweiligen Browsers und lässt sich auf der Übersicht löschen.
 - Der Kontrollcode auf der Check-in-Karte ist ein Plausibilitätscheck, kein Manipulationsschutz.
 - Externe Inhalte werden nur beim Klick auf den YouTube-Link oder bei eingetragener Video-ID geladen.

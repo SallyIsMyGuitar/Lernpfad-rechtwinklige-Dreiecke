@@ -121,8 +121,23 @@ const rint=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const fmt=(x,d=2)=>Number(x.toFixed(d)).toString().replace('.',',');
-// akzeptiert z. B. „12,5“, „,5“, „12.5“, „5 cm“, „25 cm²“
-const parseNum=s=>{const t=String(s).trim().replace(/\s*(mm|cm|dm|km|m|LE|FE)?\s*[²³]?$/i,'').replace(/\s+/g,'').replace(',','.');return /^-?(\d+(\.\d*)?|\.\d+)$/.test(t)?parseFloat(t):NaN;};
+// akzeptiert z. B. „12,5“, „,5“, „12.5“, „5 cm“, „25 cm²“; liefert Zahl und (kanonisch) die explizit angegebene Einheit
+const canonUnit=(b,e)=>(/^(le|fe)$/i.test(b)?b.toUpperCase():b.toLowerCase())+({'2':'²','^2':'²','²':'²','3':'³','^3':'³','³':'³'}[e||'']||'');
+function parseAns(s){
+  const m=String(s).trim().match(/^(.*?)\s*(?:(mm|cm|dm|km|m|LE|FE)(\^?[23]|[²³])?)?$/i);
+  const t=m[1].replace(/\s+/g,'').replace(',','.');
+  return {v:/^-?(\d+(\.\d*)?|\.\d+)$/.test(t)?parseFloat(t):NaN,unit:m[2]?canonUnit(m[2],m[3]):''};
+}
+// erlaubte explizite Einheiten: die vorgegebene Einheit; steht sie nur im Aufgabentext, die dort genannten
+function allowedUnits(unit,text){
+  if(unit){const m=String(unit).match(/^([A-Za-z]+)(\^?[23]|[²³])?$/);return [m?canonUnit(m[1],m[2]):unit];}
+  const out=[],re=/(^|[^A-Za-zÄÖÜäöüß])(mm|cm|dm|km|m|LE|FE)(\^[23]|[²³])?(?![A-Za-zÄÖÜäöüß])/g;let m;
+  const plain=String(text||'').replace(/<[^>]*>/g,' ');
+  while((m=re.exec(plain))){const u=canonUnit(m[2],m[3]);if(!out.includes(u))out.push(u);}
+  return out;
+}
+// ok = nur Zahl oder Zahl mit passender Einheit; 'unit' = falsche explizite Einheit; 'nan' = keine Zahl
+function readNum(raw,unit,text){const r=parseAns(raw);if(isNaN(r.v))return {status:'nan',...r};return {status:r.unit&&!allowedUnits(unit,text).includes(r.unit)?'unit':'ok',...r};}
 const once=fn=>{let d=false;return(...a)=>{if(d)return;d=true;return fn(...a);};};
 
 // Notation nach Zeichenkatalog: Strecke AB̅, Länge |AB̅|, Quadratwurzel mit Wurzelstrich, Bruch
@@ -145,7 +160,12 @@ const uniqOpts=(arr,extra=[])=>{const out=[];for(const o of [...arr,...extra]){i
 
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+// Generation: ändert sich beim Zurücksetzen. Ein anderer Tab mit veralteter Ansicht schreibt dann nicht mehr, sondern lädt neu.
+const GEN_KEY=KEY+'-gen';
+const readGen=()=>{try{return localStorage.getItem(GEN_KEY)||'';}catch(e){return '';}};
+let gen=readGen();
+function save(){try{if(readGen()!==gen){location.reload();return;}localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function resetAll(){gen=String(Date.now())+Math.random().toString(36).slice(2);state={};try{localStorage.removeItem(KEY);localStorage.setItem(GEN_KEY,gen);}catch(e){}}
 
 /* ====== Merkkästen (Hefteinträge) ====== */
 const MERK={
@@ -387,8 +407,9 @@ function numQ(body,o,onOk,onBad){
   const btn=h('button',{class:'btn',type:'button'},'Prüfen');
   const check=()=>{
     if(inp.disabled)return;
-    const v=parseNum(inp.value);
-    if(isNaN(v)){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben (z. B. 12,5).';return;}
+    const r=readNum(inp.value,o.unit,o.q),v=r.v;
+    if(r.status==='nan'){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben (z. B. 12,5).';return;}
+    if(r.status==='unit'){fb.className='fb bad';fb.textContent='Die Einheit stimmt nicht'+(o.unit?` (gesucht: ${o.unit})`:'')+'. Prüfe die Einheit und gib das Ergebnis erneut ein.';onBad&&onBad();return;}
     if(Math.abs(v-o.answer)<=tol){inp.disabled=true;btn.disabled=true;fb.className='fb ok';fb.innerHTML='✓ Richtig. '+(o.explain||'');onOk&&onOk();}
     else{fb.className='fb bad';let m=o.hint||'Noch nicht. Rechne noch einmal nach.';if(tol<0.01&&!Number.isInteger(o.answer)&&Math.abs(v-o.answer)<0.06)m='Fast! Runde auf zwei Nachkommastellen.';fb.innerHTML=m;onBad&&onBad();}
   };
@@ -419,8 +440,9 @@ function merkStep(n){
 const NIV_NAMES={leicht:'leicht',standard:'standard',plus:'plus'};
 function nivText(c){if(!c)return '';const p=Object.keys(NIV_NAMES).filter(k=>c[k]).map(k=>`${c[k]}× ${NIV_NAMES[k]}`);return p.join(', ');}
 function practice(body,n,gens,need,done){
-  let niv='leicht',solved=0,fin=false;
+  let niv='leicht',fin=false;
   state.niv=state.niv||{};const cnts={leicht:0,standard:0,plus:0,...(state.niv[n]||{})};
+  let solved=cnts.leicht+cnts.standard+cnts.plus; // beim Fortsetzen bereits gezählte Aufgaben übernehmen
   const tabs=h('div',{class:'tabs'}),area=h('div'),cnt=h('div',{class:'muted'});
   const names={leicht:'🟢 leicht',standard:'🟡 standard',plus:'🔴 plus'};
   Object.keys(names).forEach(k=>{const t=h('button',{class:'tab'+(k===niv?' on':''),type:'button'},names[k]);t.addEventListener('click',()=>{niv=k;[...tabs.children].forEach(x=>x.classList.remove('on'));t.classList.add('on');newTask();});tabs.append(t);});
@@ -459,9 +481,15 @@ function practice(body,n,gens,need,done){
 function codeFor(n,score,d){return String(((n*7919)+(score*104729)+((d.getMonth()+1)*31+d.getDate())*131)%9000+1000);}
 // pools: pro Frage ein Array von Varianten; correct ist immer options[0] (Anzeige wird gemischt)
 function exitTicket(body,n,pools,done){
-  let idx=0,score=0,qs=[],log=[];
+  let idx=0,score=0,qs=[],log=[],prev=null;
   const box=h('div');body.append(box);
-  function start(){idx=0;score=0;log=[];qs=shuffle(pools.map(p=>pick(p)));show();}
+  function start(){
+    idx=0;score=0;log=[];
+    let sel=pools.map(p=>pick(p));
+    // Wiederholung: nicht dasselbe Fragenset wie zuvor, sofern ein Pool Alternativen bietet
+    if(prev&&sel.every((q,i)=>q===prev[i])){const alt=pools.map((p,i)=>i).filter(i=>pools[i].length>1);if(alt.length){const i=pick(alt);sel[i]=pick(pools[i].filter(q=>q!==prev[i]));}}
+    prev=sel;qs=shuffle(sel);show();
+  }
   function show(){
     box.innerHTML='';
     if(idx>=qs.length)return finish();
@@ -1418,7 +1446,7 @@ function t8iso(){
   let m,t,A,B,al,be,x;
   do{m=pick([.5,-.5,1,-1,2]);t=rint(-1,3);A=[rint(-4,1),rint(-3,1)];B=[rint(2,6),rint(-3,2)];
      al=2*(B[0]-A[0])+2*m*(B[1]-A[1]);be=(B[0]-A[0])*(A[0]+B[0])+(B[1]-A[1])*(A[1]+B[1])-2*t*(B[1]-A[1]);x=al?be/al:NaN;}
-  while(!al||!isFinite(x)||Math.abs(x)>6||Math.abs(m*x+t)>7);
+  while(!al||!isFinite(x)||Math.abs(x)>6||Math.abs(m*x+t)>7||Math.abs((B[0]-A[0])*(m*x+t-A[1])-(B[1]-A[1])*(x-A[0]))<1e-9); // letzte Bedingung: C nicht auf der Geraden AB (positive Dreiecksfläche)
   const C=[x,m*x+t],g=lin(m,t),neg=z=>z<0?`(${nf(z)})`:nf(z);
   const yA=lin(m,t-A[1]),yB=lin(m,t-B[1]);
   const tA=poly([1+m*m,'x²'],[-2*A[0]+2*m*(t-A[1]),'x'],[A[0]**2+(t-A[1])**2,'']),tB=poly([1+m*m,'x²'],[-2*B[0]+2*m*(t-B[1]),'x'],[B[0]**2+(t-B[1])**2,'']);
@@ -1566,8 +1594,8 @@ function abschluss(body,done){
     }else{
       const inp=h('input',{class:'num',type:'text',inputmode:'decimal',autocomplete:'off',placeholder:'Ergebnis'}),fb=h('div',{class:'fb','aria-live':'polite'});
       const btn=h('button',{class:'btn',type:'button'},'Antwort abgeben');
-      const sub=()=>{if(inp.disabled)return;const v=parseNum(inp.value);if(isNaN(v)){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben (z. B. 12,5).';return;}
-        inp.disabled=true;btn.disabled=true;fb.className='fb';fb.textContent='Antwort gespeichert.';t.given=nf(v)+(t.unit?' '+t.unit:'');t.ok=Math.abs(v-t.answer)<=t.tol;nxt();};
+      const sub=()=>{if(inp.disabled)return;const r=readNum(inp.value,t.unit,t.question),v=r.v;if(r.status==='nan'){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben (z. B. 12,5).';return;}
+        inp.disabled=true;btn.disabled=true;fb.className='fb';fb.textContent='Antwort gespeichert.';t.given=nf(v)+(r.unit?' '+r.unit:t.unit?' '+t.unit:'');t.ok=r.status==='ok'&&Math.abs(v-t.answer)<=t.tol;nxt();};
       btn.addEventListener('click',sub);inp.addEventListener('keydown',e=>{if(e.key==='Enter')sub();});
       qb.append(h('div',{},inp,' ',t.unit||'',' ',btn),fb);setTimeout(()=>inp.focus(),50);
     }
@@ -1612,11 +1640,12 @@ const STATIONS={
    let ri=0;const area=h('div'),fb=h('div',{class:'fb','aria-live':'polite'});body.append(area,fb);
    function round(){
      if(ri>=rounds.length){fb.className='fb ok';fb.textContent='✓ Alle drei richtig!';done();return;}
-     const r=rounds[ri],[l1,l2,l3]=shuffle(pick(SETS));
+     const r=rounds[ri],[l1,l2,l3]=shuffle(pick(SETS));let solved=false;
      area.innerHTML=`<p class="qt">Aufgabe ${ri+1} von 3: ${r.txt}</p>`+triSvg({labels:[l1,l2,l3],rot:pick(ROTS),mirror:Math.random()<.5,L1:rnd(3,5),L2:rnd(2.5,4.5),clickable:true});
      area.querySelectorAll('[data-side]').forEach(el=>el.addEventListener('click',()=>{
+       if(solved)return;
        const s=+el.dataset.side,good=r.ask==='hyp'?s===2:s!==2;
-       if(good){fb.className='fb ok';fb.textContent='✓ Richtig!';ri++;setTimeout(()=>{fb.textContent='';round();},650);}
+       if(good){solved=true;fb.className='fb ok';fb.textContent='✓ Richtig!';ri++;setTimeout(()=>{fb.textContent='';round();},650);}
        else{fb.className='fb bad';fb.textContent='Nicht ganz. Suche zuerst den rechten Winkel (Winkelbogen mit Punkt). Die Hypotenuse liegt ihm gegenüber.';}
      }));
    }
@@ -2227,7 +2256,7 @@ function home(){
   app.append(list);
   if(TEACHER)app.append(teacherCard());
   if(hasData)app.append(h('div',{class:'card'},h('p',{class:'muted',style:'margin-top:0'},'Arbeitest du an einem geteilten iPad? Dann setze am Ende deinen Fortschritt zurück, damit die nächste Person von vorne beginnt.'),
-    h('button',{class:'btn sec',type:'button',onclick:()=>{if(confirm('Wirklich den gesamten Fortschritt auf diesem Gerät löschen? Check-in-Karten und Merkheft-Freischaltungen gehen verloren.')){state={};try{localStorage.removeItem(KEY);}catch(e){}home();}}},'🗑 Fortschritt zurücksetzen')));
+    h('button',{class:'btn sec',type:'button',onclick:()=>{if(confirm('Wirklich den gesamten Fortschritt auf diesem Gerät löschen? Check-in-Karten und Merkheft-Freischaltungen gehen verloren.')){resetAll();home();}}},'🗑 Fortschritt zurücksetzen')));
   window.scrollTo(0,0);
 }
 function teacherCard(){
