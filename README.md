@@ -28,16 +28,16 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
 
 | Nr. | Station | Stand |
 |---|---|---|
-| 1 | Den Satz des Pythagoras entdecken und begründen (Ergänzungsfigur) | Beta – in Prüfung |
-| 2 | Seitenlängen berechnen (Hypotenuse, Kathete, Einheiten, Lage des rechten Winkels, nur positive Lösung) | Beta – in Prüfung |
-| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoräische Zahlentripel) | Beta – in Prüfung |
-| 4 | Satz des Pythagoras in ebenen Figuren (Rechteck, Quadrat d = a√2, gleichschenkliges und gleichseitiges Dreieck, Raute, Drachenviereck, Trapez) | Beta – in Prüfung |
-| 5 | Funktionale Abhängigkeiten und Extremwerte (Strecken und Flächen mit wandernden Punkten, Auffrischung quadratische Ergänzung) | Beta – in Prüfung |
-| 6 | Pythagoras in Körpern (Quader, Würfel, gerade Pyramide mit quadratischer und rechteckiger Grundfläche, Zylinder) | Beta – in Prüfung |
-| 7 | Koordinatensystem: Betrag eines Vektors, Streckenlängen, Rechtwinkligkeit und Gleichschenkligkeit prüfen, besondere Vierecke nachweisen, Punkt auf der x-Achse | Beta – in Prüfung |
-| 8 | Streckenlänge in Abhängigkeit von x (Punkte P<sub>n</sub> auf einer Geraden, kürzeste Strecke per quadratischer Ergänzung, gleichschenklige Dreiecke in einer Schar) | Beta – in Prüfung |
-| 9 | Abschluss-Check | Beta – in Prüfung |
-| Z | Zusatz: Kathetensatz und Höhensatz (freiwillig, ab Station 3 freigeschaltet, nicht Teil des Abschluss-Checks) | Beta – in Prüfung |
+| 1 | Den Satz des Pythagoras entdecken und begründen (Ergänzungsfigur) | in Prüfung |
+| 2 | Seitenlängen berechnen (Hypotenuse, Kathete, Einheiten, Lage des rechten Winkels, nur positive Lösung) | in Prüfung |
+| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoräische Zahlentripel) | in Prüfung |
+| 4 | Satz des Pythagoras in ebenen Figuren (Rechteck, Quadrat d = a√2, gleichschenkliges und gleichseitiges Dreieck, Raute, Drachenviereck, Trapez) | in Prüfung |
+| 5 | Funktionale Abhängigkeiten und Extremwerte (Strecken und Flächen mit wandernden Punkten, Auffrischung quadratische Ergänzung) | in Prüfung |
+| 6 | Pythagoras in Körpern (Quader, Würfel, gerade Pyramide mit quadratischer und rechteckiger Grundfläche, Zylinder) | in Prüfung |
+| 7 | Koordinatensystem: Betrag eines Vektors, Streckenlängen, Rechtwinkligkeit und Gleichschenkligkeit prüfen, besondere Vierecke nachweisen, Punkt auf der x-Achse | in Prüfung |
+| 8 | Streckenlänge in Abhängigkeit von x (Punkte P<sub>n</sub> auf einer Geraden, kürzeste Strecke per quadratischer Ergänzung, gleichschenklige Dreiecke in einer Schar) | in Prüfung |
+| 9 | Abschluss-Check | in Prüfung |
+| Z | Zusatz: Kathetensatz und Höhensatz (freiwillig, ab Station 3 freigeschaltet, nicht Teil des Abschluss-Checks) | in Prüfung |
 
 **Abschluss-Check (Station 9):** 12 zufällig erzeugte Aufgaben aus den Stationen 1–8 mit insgesamt 18 Punkten (je 1 oder 2 Punkte), ein Versuch pro Aufgabe, die Rückmeldung kommt erst in der Auswertung. Bestanden ab 9 Punkten (50 %). Die Auswertung zeigt die Punkte je Station mit Wiederholungsempfehlung und alle Aufgaben mit Lösungsweg. Ab 9 Punkten erscheint die Check-in-Karte mit Kontrollcode, sonst kann der Check mit neuen Aufgaben wiederholt werden. Keine Note.
 
