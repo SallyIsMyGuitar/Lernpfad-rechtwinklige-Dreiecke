@@ -197,7 +197,7 @@ test('4 Zwei Tabs: veralteter Tab stellt zurückgesetzten Fortschritt nicht wied
   await A.evaluate(() => station(2));
   await A.evaluate(() => [...document.querySelectorAll('button.btn')].find(b => b.textContent === 'Weiter →').click());
   const afterA = await stored(A);
-  assert.deepEqual(Object.keys(JSON.parse(afterA)), ['prog']);
+  assert.deepEqual(Object.keys(JSON.parse(afterA)).sort(), ['last', 'prog']); // nur neuer Fortschritt (zuletzt geöffnete Station, Schritt)
   // verzögerter Schrittabschluss in B aus alter Ansicht
   await Promise.all([B.waitForEvent('load'), B.evaluate(() => [...document.querySelectorAll('button.btn')].find(b => b.textContent === 'Weiter →').click())]);
   assert.equal(await stored(B), afterA, 'B überschreibt den Speicher nicht mit altem Zustand');
