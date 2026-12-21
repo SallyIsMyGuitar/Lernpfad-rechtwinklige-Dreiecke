@@ -998,7 +998,7 @@ function s4eq(){
     badHint:'Die Höhe halbiert die Seite: h² = a² − (a/2)².',hints:['Rechtwinkliges Teildreieck AMC: Hypotenuse a, Kathete a/2.',`h² = (${fmt(a,1)} cm)² − (${fmt(a/2,2)} cm)²`],
     solution:`<div>h² = (${fmt(a,1)} cm)² − (${fmt(a/2,2)} cm)² = ${fmt(a*a)} cm² − ${fmt(a*a/4,4)} cm² = ${fmt(.75*a*a,4)} cm²</div><div>h ≈ <b>${fmt(hh)} cm</b> &nbsp;(Formel: h = ${fr('a','2')} · √3)</div>`};
   return {kind:'num',unit:'cm²',tol:.0251,answer:Math.round(A*100)/100,prompt:eqSvg({a:`${fmt(a,1)} cm`,h:'h'}),
-    question:`Berechne den Flächeninhalt des gleichseitigen Dreiecks ABC mit der Seitenlänge a = ${fmt(a,1)} cm (zwei Nachkommastellen).`,
+    question:`Berechne den Flächeninhalt des gleichseitigen Dreiecks ABC mit der Seitenlänge a = ${fmt(a,1)} cm (zwei Nachkommastellen; rechne mit dem ungerundeten Zwischenergebnis weiter).`,
     badHint:`Zuerst h = ${fr('a','2')} · √3, dann A = ${HALF} · a · h. Oder direkt A = ${fr('a²','4')} · √3.`,hints:['Berechne zuerst die Höhe h mit dem Satz des Pythagoras.',`A = ${fr('a²','4')} · √3`],
     solution:`<div>h = ${fr(fmt(a,1)+' cm','2')} · √3 ≈ ${fmt(hh,4)} cm</div><div>A = ${HALF} · ${fmt(a,1)} cm · ${fmt(hh,4)} cm ≈ <b>${fmt(A)} cm²</b></div>`};
 }
