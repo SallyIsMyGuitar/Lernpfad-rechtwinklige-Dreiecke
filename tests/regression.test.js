@@ -303,6 +303,78 @@ test('6 Exit-Ticket: Wiederholung enthält mindestens eine andere Frage', async 
   await ctx.close();
 });
 
+/* ---------- Prüfliste A1/A2: Mit den angegebenen Werten gerechnet muss die Lösung als richtig gelten ---------- */
+const zahl = (t, re) => { const m = t.match(re); assert.ok(m, re + ' in: ' + t); return +m[1].replace(',', '.'); };
+const eingabe = x => Math.round(x * 100) / 100; // auf zwei Nachkommastellen gerundete Eingabe
+const passt = (t, x) => assert.ok(Math.abs(eingabe(x) - t.answer) <= t.tol, `${t.text}: gerechnet ${eingabe(x)}, erwartet ${t.answer}`);
+const stichprobe = (page, name) => page.evaluate(name => Array.from({ length: 1500 }, () => {
+  const t = window[name](), d = document.createElement('div'); d.innerHTML = t.question;
+  return { text: d.textContent, answer: t.answer, tol: t.tol };
+}), name);
+
+test('7 Station 4 Drachenviereck: Rechnung mit den angegebenen Werten wird akzeptiert', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  let flaeche = 0, umfang = 0;
+  for (const t of await stichprobe(page, 's4kite')) {
+    const ae = zahl(t.text, /\|AE\| = ([\d,]+)/), ec = zahl(t.text, /\|EC\| = ([\d,]+)/);
+    if (/Flächeninhalt/.test(t.text)) { flaeche++; const ab = zahl(t.text, /\|AB\| [=≈] ([\d,]+)/); passt(t, (ae + ec) * Math.sqrt(ab * ab - ae * ae)); }
+    else { umfang++; const be = zahl(t.text, /\|BE\| = ([\d,]+)/); passt(t, 2 * (Math.hypot(ae, be) + Math.hypot(ec, be))); }
+  }
+  assert.ok(flaeche > 100 && umfang > 100, 'beide Aufgabentypen kommen vor');
+  await ctx.close();
+});
+
+test('8 Zusatzstation: Rechnung mit den angegebenen Werten wird akzeptiert', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const seen = new Set();
+  for (const name of ['s10leicht', 's10standard', 's10plus']) for (const t of await stichprobe(page, name)) {
+    const g = n => { const m = t.text.match(new RegExp('(?:^|[^A-Za-zγ])' + n + ' = ([\\d,]+) cm')); return m ? +m[1].replace(',', '.') : null; };
+    const a = g('a'), c = g('c'), p = g('p'), q = g('q'), hh = g('h');
+    const ziel = t.text.match(/Berechne (?:die Höhe|die Kathete|den Hypotenusenabschnitt|die Hypotenuse|den) (\S+?)(?: |\.|$)/)[1];
+    let x;
+    if (ziel === 'h') x = Math.sqrt(p * q);
+    else if (ziel === 'a') x = Math.sqrt(c * p);
+    else if (ziel === 'b') x = Math.sqrt(c * q);
+    else if (ziel === 'p') x = a * a / c;
+    else if (ziel === 'c') x = p + hh * hh / p;
+    else { assert.equal(ziel, 'Flächeninhalt'); const cc = a * a / p; x = a * Math.sqrt(cc * cc - a * a) / 2; }
+    seen.add(ziel); passt(t, x);
+  }
+  assert.deepEqual([...seen].sort(), ['Flächeninhalt', 'a', 'b', 'c', 'h', 'p']);
+  await ctx.close();
+});
+
+/* ---------- Prüfliste A3: Videos erst nach Klick ---------- */
+test('9 Erklärvideos: ohne Klick keine Verbindung zu YouTube/Google, nach Klick wird das Video geladen', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const extern = []; page.on('request', r => { if (/^https?:/.test(r.url())) extern.push(r.url()); });
+  const keys = await page.evaluate(() => { const ks = Object.keys(VIDEOS); ks.forEach(k => { const d = document.createElement('div'); d.id = 'v-' + k; document.body.prepend(d); videoBlock(d, k, 'Text'); }); return ks; });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('iframe').count(), 0);
+  assert.deepEqual(extern, [], 'keine externe Anfrage vor dem Klick');
+  for (const k of keys) {
+    const box = page.locator('#v-' + k);
+    assert.match(await box.textContent(), /IP-Adresse an Google/);
+    await box.getByRole('button', { name: 'Erklärvideo laden' }).click();
+    assert.equal(await box.locator('iframe').getAttribute('src'), await page.evaluate(k => 'https://www.youtube-nocookie.com/embed/' + VIDEOS[k].videoId, k));
+  }
+  assert.ok(extern.length > 0 && extern.every(u => u.startsWith('https://www.youtube-nocookie.com/embed/')));
+  await ctx.close();
+});
+
+/* ---------- Prüfliste A4–A6: Angaben und Schreibweise ---------- */
+test('10 Station 6 nennt h = 4 cm; kein Skalarprodukt; Wurzeln mit Wurzelstrich', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const r = await page.evaluate(() => {
+    const st = STATIONS[6].steps.find(s => s.title === 'Die gerade quadratische Pyramide'), d = document.createElement('div'); st.render(d, () => {});
+    return { info: d.querySelector('.info').textContent, skizze: d.querySelector('svg').parentElement.textContent, extra: JSON.stringify(EXTRA), quelle: [...document.scripts].map(s => s.textContent).join('') };
+  });
+  assert.match(r.info, /h = 4 cm/); assert.match(r.skizze, /h = 4 cm/);
+  assert.doesNotMatch(r.extra, /Skalarprodukt/);
+  assert.doesNotMatch(r.quelle, /√\(/);
+  await ctx.close();
+});
+
 (async () => {
   browser = await chromium.launch();
   let failed = 0;
