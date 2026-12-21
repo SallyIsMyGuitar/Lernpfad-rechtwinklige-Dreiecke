@@ -2,7 +2,7 @@
 
 Interaktiver Lernpfad für die **9. Jahrgangsstufe, Wahlpflichtfächergruppe I (Mathematik, Realschule Bayern)**, Kapitel 5 „Rechtwinklige Dreiecke“ (LehrplanPLUS M9, Lernbereich 3). Die Schülerinnen und Schüler erarbeiten das Kapitel selbstständig, entdecken Regeln selbst und üben auf ihrem Niveau.
 
-> **Status: Beta-Phase – in Prüfung.** Alle Stationen werden derzeit von der Lehrkraft fachlich und didaktisch geprüft (u. a. Abgleich mit dem LehrplanPLUS) und sind noch **nicht für den Unterricht freigegeben**. Die Erklärvideos fehlen noch vollständig (siehe „Noch offen“).
+> **Status: Beta-Phase – in Prüfung.** Alle Stationen werden derzeit von der Lehrkraft fachlich und didaktisch geprüft (u. a. Abgleich mit dem LehrplanPLUS) und sind noch **nicht für den Unterricht freigegeben**. Die Erklärvideos sind eingetragen, aber noch nicht geprüft (siehe „Noch offen“).
 
 Die Seite besteht aus **einer einzigen Datei** (`index.html`) ohne Abhängigkeiten, Build-Schritte oder Server. Sie läuft im Browser, auch auf dem iPad.
 
@@ -88,7 +88,7 @@ Der Lernpfad wurde mit dem Kapitel abgeglichen. Reihenfolge und Kernthemen entsp
 
 ## Erklärvideos einbinden
 
-Ganz oben im Skript der Datei steht die Konfiguration `VIDEOS`. Pro Station kann eine YouTube-Video-ID eingetragen werden. Das Video wird dann datenschutzfreundlich (`youtube-nocookie.com`) eingebettet. Unter dem Video steht ein Link zur YouTube-Suche mit dem angegebenen Suchbegriff. Ohne ID erscheint nur ein Button mit dieser Suche.
+Ganz oben im Skript der Datei steht die Konfiguration `VIDEOS`. Pro Station kann eine YouTube-Video-ID eingetragen werden. Das Video wird erst geladen, wenn jemand auf „Erklärvideo laden“ klickt (Zwei-Klick-Lösung, `youtube-nocookie.com`). Darunter steht ein Link zur YouTube-Suche mit dem angegebenen Suchbegriff. Ohne ID erscheint nur ein Button mit dieser Suche.
 
 ```js
 const VIDEOS={
@@ -107,7 +107,7 @@ const VIDEOS={
 - „Fortschritt zurücksetzen“ gilt für alle offenen Tabs des Browsers: Ein Tab mit veralteter Ansicht lädt sich bei der nächsten Speicherung neu und stellt gelöschten Fortschritt nicht wieder her.
 - Der Fortschritt (Station, erledigte Schritte, geübtes Niveau, Ergebnis, Datum, Kontrollcode) liegt nur im `localStorage` des jeweiligen Browsers und lässt sich auf der Übersicht löschen.
 - Der Kontrollcode auf der Check-in-Karte ist ein Plausibilitätscheck, kein Manipulationsschutz.
-- Externe Inhalte werden nur beim Klick auf den YouTube-Link oder bei eingetragener Video-ID geladen.
+- Externe Inhalte werden erst nach einem Klick auf „Erklärvideo laden“ oder auf einen YouTube-Link geladen. Beim Öffnen einer Station wird keine Verbindung zu YouTube aufgebaut. Nach dem Klick werden Daten wie die IP-Adresse an Google übertragen.
 
 ## Technik
 

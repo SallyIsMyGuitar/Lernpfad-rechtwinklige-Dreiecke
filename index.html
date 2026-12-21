@@ -243,7 +243,7 @@ svg .hit:hover{stroke:rgba(43,72,168,.35)}
 <script>
 'use strict';
 /* ====== Konfiguration ====== */
-// Erklärvideos: videoId (YouTube) eintragen -> wird datenschutzfreundlich (youtube-nocookie) eingebettet.
+// Erklärvideos: videoId (YouTube) eintragen -> wird erst nach Klick geladen (youtube-nocookie).
 // Ohne videoId erscheint ein Button mit YouTube-Suche zum Suchbegriff.
 const VIDEOS={
   // Vorschläge aus der YouTube-Suche, vor dem Unterrichtseinsatz von der Lehrkraft prüfen. Alternative jeweils im Kommentar.
@@ -595,7 +595,13 @@ function nextBtn(body,label,fn){const b=h('button',{class:'btn',type:'button'},l
 function videoBlock(body,key,text){
   const v=VIDEOS[key];
   const box=h('div',{class:'info'},h('div',{html:text}));
-  if(v.videoId){box.append(h('div',{html:`<iframe style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px" src="https://www.youtube-nocookie.com/embed/${v.videoId}" allowfullscreen loading="lazy"></iframe>`}));box.append(h('a',{style:'display:inline-block;margin-top:6px;font-size:.9em',target:'_blank',rel:'noopener',href:'https://www.youtube.com/results?search_query='+encodeURIComponent(v.query)},'Weitere Erklärvideos auf YouTube suchen'));}
+  if(v.videoId){
+    // Zwei-Klick-Lösung: Vor dem Klick wird nichts von YouTube geladen (auch kein Vorschaubild)
+    const note=h('p',{class:'muted',style:'margin:8px 0 0'},'Beim Klick wird das Video von YouTube (Google) geladen. Dabei werden Daten wie die IP-Adresse an Google übertragen.');
+    const btn=h('button',{class:'btn sec vlink',type:'button',onclick:()=>{
+      const f=h('iframe',{title:'Erklärvideo (YouTube)',style:'width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px',src:`https://www.youtube-nocookie.com/embed/${v.videoId}`,allowfullscreen:''});
+      note.remove();btn.replaceWith(f);f.focus();}},'▶ Erklärvideo laden');
+    box.append(note,btn,h('div',{},h('a',{style:'display:inline-block;margin-top:6px;font-size:.9em',target:'_blank',rel:'noopener',href:'https://www.youtube.com/results?search_query='+encodeURIComponent(v.query)},'Weitere Erklärvideos auf YouTube suchen')));}
   else box.append(h('a',{class:'btn sec vlink',style:'display:inline-block;text-decoration:none;margin-top:8px',target:'_blank',rel:'noopener',href:'https://www.youtube.com/results?search_query='+encodeURIComponent(v.query)},'▶ Erklärvideo auf YouTube suchen'));
   body.append(box);
 }
@@ -897,7 +903,7 @@ function s3trip(){
   const t=pick(TRIPLES.slice(0,6)),k=rint(2,6),[a,b,c]=t.map(x=>x*k);
   if(Math.random()<.5)return {kind:'num',prompt:'',unit:'',tol:.001,answer:c,
     question:`(${t.join('; ')}) ist ein pythagoräisches Zahlentripel. Ergänze zu einem weiteren Zahlentripel: (${a}; ${b}; ?)`,
-    badHint:'Vielfache eines Zahlentripels sind wieder Zahlentripel. Oder: Berechne √(a² + b²).',hints:[`${a} = ${k} · ${t[0]} und ${b} = ${k} · ${t[1]}`],
+    badHint:'Vielfache eines Zahlentripels sind wieder Zahlentripel. Oder: Berechne '+sq('a² + b²')+'.',hints:[`${a} = ${k} · ${t[0]} und ${b} = ${k} · ${t[1]}`],
     solution:`<div>Alle Zahlen mit ${k} multipliziert: ${k} · ${t[2]} = <b>${c}</b></div><div>Probe: ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b} = ${c}²</div>`};
   const w=rint(0,2),cand=w===0?[a,b,c]:w===1?t.map(x=>x*x):t.map(x=>x+k),ok=cand[0]**2+cand[1]**2===cand[2]**2;
   return {kind:'mc',prompt:'',question:`Ist (${cand.join('; ')}) ein pythagoräisches Zahlentripel?`,
@@ -996,17 +1002,19 @@ function s4eq(){
     badHint:`Zuerst h = ${fr('a','2')} · √3, dann A = ${HALF} · a · h. Oder direkt A = ${fr('a²','4')} · √3.`,hints:['Berechne zuerst die Höhe h mit dem Satz des Pythagoras.',`A = ${fr('a²','4')} · √3`],
     solution:`<div>h = ${fr(fmt(a,1)+' cm','2')} · √3 ≈ ${fmt(hh,4)} cm</div><div>A = ${HALF} · ${fmt(a,1)} cm · ${fmt(hh,4)} cm ≈ <b>${fmt(A)} cm²</b></div>`};
 }
+// ganzzahlige Dreiecke ABE [|AE|, |BE|, |AB|]: Beim Flächeninhalt ist |AB| gegeben und muss exakt sein (keine gerundete Angabe)
+const KITE=[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[9,12,15]];
 function s4kite(){
-  let ae,ec,bf;do{ae=rint(2,8);ec=rint(ae+2,16);bf=rint(2,8);}while(false);
-  const ab=Math.hypot(ae,bf),bc=Math.hypot(ec,bf),u=2*(ab+bc),e=ae+ec,f=2*bf,A=e*f/2;
-  if(Math.random()<.5)return {kind:'num',unit:'cm',tol:.021,answer:Math.round(u*100)/100,prompt:kiteSvg({ae:`${ae} cm`,ec:`${ec} cm`,f:`${bf} cm`}),
+  const umfang=Math.random()<.5,[ae,bf,ab]=umfang?(([x,y])=>[x,y,Math.hypot(x,y)])([rint(2,8),rint(2,8)]):pick(KITE);
+  const ec=rint(ae+2,16),bc=Math.hypot(ec,bf),u=2*(ab+bc),e=ae+ec,f=2*bf,A=e*f/2;
+  if(umfang)return {kind:'num',unit:'cm',tol:.021,answer:Math.round(u*100)/100,prompt:kiteSvg({ae:`${ae} cm`,ec:`${ec} cm`,f:`${bf} cm`}),
     question:`Im Drachenviereck ABCD mit der Symmetrieachse AC gilt ${len('AE')} = ${ae} cm, ${len('EC')} = ${ec} cm und ${len('BE')} = ${bf} cm. Berechne den Umfang (zwei Nachkommastellen).`,
     badHint:'Die Diagonalen stehen senkrecht aufeinander. Berechne |AB| im Dreieck ABE und |BC| im Dreieck EBC.',hints:['Das Drachenviereck hat zwei Paare gleich langer Seiten: |AB| = |AD| und |BC| = |DC|.',`${len('AB')}² = (${ae} cm)² + (${bf} cm)²`],
     solution:`<div>${len('AB')}² = (${ae} cm)² + (${bf} cm)² = ${ae*ae+bf*bf} cm² ⇒ ${len('AB')} ≈ ${fmt(ab)} cm</div><div>${len('BC')}² = (${ec} cm)² + (${bf} cm)² = ${ec*ec+bf*bf} cm² ⇒ ${len('BC')} ≈ ${fmt(bc)} cm</div><div>u = 2 · (${len('AB')} + ${len('BC')}) ≈ <b>${fmt(u)} cm</b></div>`};
-  return {kind:'num',unit:'cm²',tol:.001,answer:A,prompt:kiteSvg({ab:`${fmt(ab,2)} cm`,ae:`${ae} cm`,ec:`${ec} cm`}),
-    question:`Im Drachenviereck ABCD mit der Symmetrieachse AC ist ${len('AB')} ≈ ${fmt(ab,2)} cm, ${len('AE')} = ${ae} cm und ${len('EC')} = ${ec} cm. Berechne den Flächeninhalt.`,
+  return {kind:'num',unit:'cm²',tol:.001,answer:A,prompt:kiteSvg({ab:`${ab} cm`,ae:`${ae} cm`,ec:`${ec} cm`}),
+    question:`Im Drachenviereck ABCD mit der Symmetrieachse AC ist ${len('AB')} = ${ab} cm, ${len('AE')} = ${ae} cm und ${len('EC')} = ${ec} cm. Berechne den Flächeninhalt.`,
     badHint:'Berechne zuerst |BE| im Dreieck ABE, dann A = ½ · e · f.',hints:[`${len('BE')}² = ${len('AB')}² − ${len('AE')}²`,'f = 2 · |BE|; e = |AE| + |EC|'],
-    solution:`<div>${len('BE')}² ≈ (${fmt(ab,2)} cm)² − (${ae} cm)² ≈ ${bf*bf} cm² ⇒ ${len('BE')} = ${bf} cm</div><div>e = ${ae} cm + ${ec} cm = ${e} cm; f = 2 · ${bf} cm = ${f} cm</div><div>A = ${HALF} · ${e} cm · ${f} cm = <b>${fmt(A)} cm²</b></div>`};
+    solution:`<div>${len('BE')}² = (${ab} cm)² − (${ae} cm)² = ${bf*bf} cm² ⇒ ${len('BE')} = ${bf} cm</div><div>e = ${ae} cm + ${ec} cm = ${e} cm; f = 2 · ${bf} cm = ${f} cm</div><div>A = ${HALF} · ${e} cm · ${f} cm = <b>${fmt(A)} cm²</b></div>`};
 }
 function s4leicht(){return Math.random()<1/3?s4quad():s4leicht0();}
 function s4standard(){return Math.random()<1/3?s4eq():s4standard0();}
@@ -1680,7 +1688,8 @@ function altSvg(l={}){
   g+=`<line x1="0" y1="4.65" x2="2.47" y2="4.65" stroke="#c2410c" stroke-width=".04"/><line x1="2.57" y1="4.65" x2="7" y2="4.65" stroke="#c2410c" stroke-width=".04"/>`;
   return `<svg class="fig" style="width:340px" viewBox="-2.4 -.4 11.8 6.6" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
-const T10=[[3,4,5],[6,8,10],[9,12,15],[12,16,20],[15,20,25],[5,12,13],[8,15,17]];
+// nur Vielfache von (3; 4; 5): p, q und h sind dann exakte Dezimalzahlen, gegebene Werte müssen nicht gerundet werden
+const T10=[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[9,12,15],[12,9,15],[12,16,20],[16,12,20],[15,20,25],[20,15,25]];
 function s10leicht(){
   const w=rint(0,1);
   if(w===0){const p=rint(2,16),q=rint(2,16),hh=Math.sqrt(p*q);
@@ -1978,7 +1987,7 @@ const STATIONS={
     {type:'mc',q:'Im gleichseitigen Dreieck sind alle Seiten gleich lang. Was macht die Höhe h auf die Seite '+ov('AB')+'?',options:['Sie halbiert die Seite '+ov('AB')+' und steht senkrecht auf ihr.','Sie ist so lang wie eine Seite.','Sie teilt das Dreieck in zwei Quadrate.'],correct:0,explain:'Das gleichseitige Dreieck ist ein besonderes gleichschenkliges Dreieck.',hint:'Bei M siehst du den rechten Winkel.'},
     {type:'num',q:'Im Dreieck AMC gilt h² = (6 cm)² − (3 cm)². Berechne h².',unit:'cm²',answer:27,tol:.001,hint:'36 − 9'},
     {type:'num',q:'h = √27 cm ≈ ? (zwei Nachkommastellen)',unit:'cm',answer:5.2,tol:.0051,hint:'Taschenrechner: √27'},
-    {type:'mc',q:'Allgemein gilt h² = a² − ('+fr('a','2')+')² = '+fr('3','4')+'a². Welche Formel folgt daraus?',options:['h = '+fr('a','2')+' · √3','h = '+fr('a','3')+' · √2','h = '+fr('3','4')+' · a','h = a · √3'],correct:0,explain:'√('+fr('3','4')+'a²) = '+fr('a','2')+' · √3. Für den Flächeninhalt folgt A = '+HALF+' · a · h = '+fr('a²','4')+' · √3.',hint:'Ziehe die Wurzel aus '+fr('3','4')+' und aus a² getrennt.'},
+    {type:'mc',q:'Allgemein gilt h² = a² − ('+fr('a','2')+')² = '+fr('3','4')+'a². Welche Formel folgt daraus?',options:['h = '+fr('a','2')+' · √3','h = '+fr('a','3')+' · √2','h = '+fr('3','4')+' · a','h = a · √3'],correct:0,explain:'√<span class="rad" style="display:inline-block;padding-top:2px">'+fr('3','4')+'a²</span> = '+fr('a','2')+' · √3. Für den Flächeninhalt folgt A = '+HALF+' · a · h = '+fr('a²','4')+' · √3.',hint:'Ziehe die Wurzel aus '+fr('3','4')+' und aus a² getrennt.'},
     {type:'num',html:'<div class="info">Ein <b>Drachenviereck</b> ist achsensymmetrisch zur Diagonale '+ov('AC')+'. Die Diagonalen stehen senkrecht aufeinander, '+ov('AC')+' halbiert die Diagonale '+ov('BD')+'.</div>'+kiteSvg({ae:'3 cm',ec:'8 cm',f:'4 cm',ab:'?',bc:'?'})+'<p class="muted" style="text-align:center;margin:0">'+len('BE')+' = 4 cm</p>',q:'Berechne '+len('AB')+' im Dreieck ABE.',unit:'cm',answer:5,tol:.001,hint:len('AB')+'² = (3 cm)² + (4 cm)² = 25 cm²'},
     {type:'num',q:'Berechne '+len('BC')+' im Dreieck EBC (zwei Nachkommastellen).',unit:'cm',answer:8.94,tol:.0051,hint:len('BC')+'² = (8 cm)² + (4 cm)² = 80 cm²'},
     {type:'num',q:'Flächeninhalt: A = '+HALF+' · e · f mit e = '+len('AC')+' = 11 cm und f = '+len('BD')+' = 8 cm.',unit:'cm²',answer:44,tol:.001,hint:HALF+' · 11 cm · 8 cm'}
@@ -2061,8 +2070,8 @@ const STATIONS={
    ],done);
  }},
  {title:'Die gerade quadratische Pyramide',render(body,done){
-   body.append(h('div',{class:'info',html:`Bei einer <b>geraden quadratischen Pyramide</b> liegt die Spitze S senkrecht über dem Diagonalenschnittpunkt M der Grundfläche. E ist der Mittelpunkt der Grundkante ${ov('AB')}.<br>• <b>h</b> = ${len('MS')}: Höhe der Pyramide<br>• <b>${HS}</b> = ${len('ES')}: Höhe der Seitenfläche ABS (Seitenflächenhöhe)<br>• <b>s</b> = ${len('BS')}: Seitenkante`}));
-   body.append(h('div',{html:pyrSvg({a:4,h:5,la:'a = 6 cm',lh:'h',hs:true,lhs:HSV,s:true,ls:'s',tri:'mes',w:340})+'<p class="muted" style="text-align:center;margin:0">Skizze nicht maßstabsgetreu</p>'}));
+   body.append(h('div',{class:'info',html:`Bei einer <b>geraden quadratischen Pyramide</b> liegt die Spitze S senkrecht über dem Diagonalenschnittpunkt M der Grundfläche. E ist der Mittelpunkt der Grundkante ${ov('AB')}. Beispiel: a = 6 cm, h = 4 cm.<br>• <b>h</b> = ${len('MS')}: Höhe der Pyramide<br>• <b>${HS}</b> = ${len('ES')}: Höhe der Seitenfläche ABS (Seitenflächenhöhe)<br>• <b>s</b> = ${len('BS')}: Seitenkante`}));
+   body.append(h('div',{html:pyrSvg({a:4,h:5,la:'a = 6 cm',lh:'h',hs:true,lhs:HSV,s:true,ls:'s',tri:'mes',w:340})+'<p class="muted" style="text-align:center;margin:0">h = 4 cm · Skizze nicht maßstabsgetreu</p>'}));
    guided(body,[
     {type:'mc',q:`In welchem rechtwinkligen Dreieck kommen h und ${HS} vor?`,options:['Im Dreieck MES mit dem rechten Winkel bei M','Im Dreieck BES mit dem rechten Winkel bei S','Im Dreieck ABS mit dem rechten Winkel bei A'],correct:0,explain:`Die Höhe h steht senkrecht auf der Grundfläche. ${HS} ist die Hypotenuse.`,hint:'Die Höhe steht senkrecht auf der Grundfläche – im Punkt M.'},
     {type:'num',q:`Wie lang ist ${len('ME')}?`,unit:'cm',answer:3,tol:.001,hint:`${len('ME')} ist die halbe Grundkante: 6 cm : 2.`},
@@ -2080,7 +2089,7 @@ const STATIONS={
     {type:'num',q:`Berechne h<sub>b</sub> im Dreieck MFS mit ${len('MF')} = ${fr('a','2')} = 4 cm (zwei Nachkommastellen).`,unit:'cm',answer:5.66,tol:.0051,hint:'h<sub>b</sub>² = (4 cm)² + (4 cm)² = 32 cm²'},
     {type:'num',q:`Für die Seitenkante brauchst du zuerst die Diagonale der Grundfläche: ${len('AC')}² = (8 cm)² + (6 cm)². Wie lang ist ${len('AM')} = ${HALF} · ${len('AC')}?`,unit:'cm',answer:5,tol:.001,hint:`${len('AC')} = √100 cm = 10 cm`},
     {type:'num',q:`Berechne s im Stützdreieck AMS: s² = (4 cm)² + (5 cm)² (zwei Nachkommastellen).`,unit:'cm',answer:6.4,tol:.0051,hint:'s² = 16 cm² + 25 cm² = 41 cm²'},
-    {type:'mc',q:'Eine zylinderförmige Dose (Durchmesser 6 cm, Höhe 8 cm) wird senkrecht durch die Mitte geschnitten. In welcher Figur findest du das Stützdreieck für einen schräg gestellten Strohhalm?',options:['Im Rechteck aus Durchmesser und Höhe – der Strohhalm ist die Diagonale.','Im Kreis der Grundfläche.','Im Dreieck aus Radius, Radius und Höhe.'],correct:0,explain:'Der Strohhalm reicht höchstens √((6 cm)² + (8 cm)²) = 10 cm weit.',hint:'Stell dir den Schnitt vor: Er ist ein Rechteck.'}
+    {type:'mc',q:'Eine zylinderförmige Dose (Durchmesser 6 cm, Höhe 8 cm) wird senkrecht durch die Mitte geschnitten. In welcher Figur findest du das Stützdreieck für einen schräg gestellten Strohhalm?',options:['Im Rechteck aus Durchmesser und Höhe – der Strohhalm ist die Diagonale.','Im Kreis der Grundfläche.','Im Dreieck aus Radius, Radius und Höhe.'],correct:0,explain:'Der Strohhalm reicht höchstens '+sq('(6 cm)² + (8 cm)²')+' = 10 cm weit.',hint:'Stell dir den Schnitt vor: Er ist ein Rechteck.'}
    ],done);
  }},
  merkStep(6),
@@ -2364,9 +2373,9 @@ const EXTRA={
   sol:`<div>${len('AC<sub>n</sub>')}² = x² + (x + 1)²; ${len('BC<sub>n</sub>')}² = (x − 6)² + (x + 1)²</div><div>x² = (x − 6)² ⇒ 0 = −12x + 36 ⇒ <b>x = 3</b>; C<sub>0</sub>(3 | 4)</div><div>Schenkel: ${len('AC<sub>0</sub>')} = ${sq('3² + 4²')} LE = <b>5 LE</b></div><div>A = ${HALF} · 6 LE · 4 LE = <b>12 FE</b></div>`},
  {n:'plus',q:`${ptS('A',2,-1)} und die Punkte C<sub>n</sub>(x | −0,5x + 4) auf der Geraden g sind gegenüberliegende Eckpunkte von Rauten AB<sub>n</sub>C<sub>n</sub>D<sub>n</sub>. Die Diagonale ${ov('B<sub>n</sub>D<sub>n</sub>')} ist immer 4 LE lang. Für welche Werte von x ist die Raute ein Quadrat? Gib die Seitenlänge des Quadrats an.`,
   tip:`Eine Raute ist ein Quadrat, wenn beide Diagonalen gleich lang sind: ${len('AC<sub>n</sub>')} = 4 LE.`,
-  sol:`<div>${len('AC<sub>n</sub>')}² = [(x − 2)² + (−0,5x + 5)²] LE² = (1,25x² − 9x + 29) LE²</div><div>1,25x² − 9x + 29 = 16 ⇒ 1,25x² − 9x + 13 = 0</div><div>x = ${fr('9 ± √(81 − 65)','2,5')} = ${fr('9 ± 4','2,5')} ⇒ <b>x = 2</b> oder <b>x = 5,2</b></div><div>Seitenlänge: a² + a² = (4 LE)² ⇒ a = 2√2 LE ≈ <b>2,83 LE</b></div>`},
+  sol:`<div>${len('AC<sub>n</sub>')}² = [(x − 2)² + (−0,5x + 5)²] LE² = (1,25x² − 9x + 29) LE²</div><div>1,25x² − 9x + 29 = 16 ⇒ 1,25x² − 9x + 13 = 0</div><div>x = ${fr('9 ± '+sq('81 − 65'),'2,5')} = ${fr('9 ± 4','2,5')} ⇒ <b>x = 2</b> oder <b>x = 5,2</b></div><div>Seitenlänge: a² + a² = (4 LE)² ⇒ a = 2√2 LE ≈ <b>2,83 LE</b></div>`},
  {n:'plus',q:`Die Punkte B<sub>n</sub>(x | 2x − 3) liegen auf der Geraden g. Gegeben ist ${ptS('A',5,6)}. Berechne die kürzeste Streckenlänge ${len('AB<sub>0</sub>')} und zeige, dass ${ov('AB<sub>0</sub>')} senkrecht auf g steht.`,
-  tip:`Nach der quadratischen Ergänzung: Prüfe, ob ${vec('AB<sub>0</sub>')} und der Richtungsvektor ${cvec(1,2)} von g senkrecht stehen (Skalarprodukt 0 oder Steigungen).`,
+  tip:`Nach der quadratischen Ergänzung: Bestimme die Steigung von ${ov('AB<sub>0</sub>')} aus ${vec('AB<sub>0</sub>')} (y-Koordinate : x-Koordinate) und vergleiche sie mit der Steigung von g.`,
   sol:`<div>${len('AB<sub>n</sub>')}² = [(x − 5)² + (2x − 9)²] LE² = (5x² − 46x + 106) LE² = [5(x − 4,6)² + 0,2] LE²</div><div>x = 4,6: B<sub>0</sub>(4,6 | 6,2); ${len('AB<sub>0</sub>')} = √0,2 LE ≈ <b>0,45 LE</b></div><div>${vec('AB<sub>0</sub>')} = ${cvec('−0,4','0,2')}: Steigung −0,5; g hat die Steigung 2; 2 · (−0,5) = −1 ⇒ <b>senkrecht</b></div>`}
 ],
 9:[
@@ -2384,7 +2393,7 @@ const EXTRA={
   sol:`<div>h = 50 m = 0,05 km</div><div>s² = (r + h)² − r² = (6370,05 km)² − (6370 km)² ≈ 637 km²</div><div>s ≈ <b>25,2 km</b></div>`},
  {n:'plus',q:`Eine Wurzelspirale beginnt mit einem rechtwinkligen Dreieck mit zwei 1 cm langen Katheten. An die Hypotenuse wird jeweils ein neues rechtwinkliges Dreieck mit einer 1 cm langen Kathete angesetzt. Wie lang ist die Hypotenuse des n-ten Dreiecks? Das wievielte Dreieck hat eine √10 cm lange Hypotenuse?`,
   tip:`Berechne die ersten Hypotenusen: c<sub>1</sub>² = 1² + 1², c<sub>2</sub>² = c<sub>1</sub>² + 1², …`,
-  sol:`<div>c<sub>1</sub> = √2 cm; c<sub>2</sub> = ${sq('2 + 1')} cm = √3 cm; c<sub>3</sub> = √4 cm = 2 cm; …</div><div>c<sub>n</sub> = <b>${sq('n + 1')} cm</b></div><div>√(n + 1) = √10 ⇒ <b>n = 9</b> (≈ 3,16 cm)</div>`}
+  sol:`<div>c<sub>1</sub> = √2 cm; c<sub>2</sub> = ${sq('2 + 1')} cm = √3 cm; c<sub>3</sub> = √4 cm = 2 cm; …</div><div>c<sub>n</sub> = <b>${sq('n + 1')} cm</b></div><div>${sq('n + 1')} = √10 ⇒ <b>n = 9</b> (≈ 3,16 cm)</div>`}
 ],
 10:[
  {n:'leicht',q:`In einem rechtwinkligen Dreieck (γ = 90°) sind die Hypotenusenabschnitte p = 4 cm und q = 9 cm. Berechne die Höhe h.`,
