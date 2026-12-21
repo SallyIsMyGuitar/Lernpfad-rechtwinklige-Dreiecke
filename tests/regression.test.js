@@ -375,6 +375,17 @@ test('10 Station 6 nennt h = 4 cm; kein Skalarprodukt; Wurzeln mit Wurzelstrich'
   await ctx.close();
 });
 
+test('11 Station 4 gleichseitiges Dreieck: Flächenaufgabe verlangt ungerundetes Zwischenergebnis', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const flaeche = (await stichprobe(page, 's4eq')).filter(t => /Flächeninhalt/.test(t.text));
+  assert.ok(flaeche.length > 100);
+  for (const t of flaeche) {
+    assert.match(t.text, /ungerundeten Zwischenergebnis/);
+    const a = zahl(t.text, /a = ([\d,]+) cm/); passt(t, a * a / 4 * Math.sqrt(3));
+  }
+  await ctx.close();
+});
+
 (async () => {
   browser = await chromium.launch();
   let failed = 0;
