@@ -433,6 +433,9 @@ test('14 WPFG I bleibt Standard: kein Umschalter für die Klasse, Inhalte unver�
   assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
   assert.deepEqual(await page.evaluate(() => [KEY, A9.length, A9MAX, A9PASS, EXTRA[7].length, A9.some(a => a.st === 8)]), [KEY, 12, 18, 9, 6, true]);
   assert.match(await inhalt(page), /Betrag/);
+  // Betrag wie im Schulbuch: Maßzahl ohne Einheit, Vektorkoordinaten x_v und y_v
+  const b = await page.evaluate(() => { const t = t7betrag(); return [t.unit, t.solution, EXTRA[7][0].sol, MERK[7].html]; });
+  assert.equal(b[0], ''); assert.doesNotMatch(b[1] + b[2], /LE/); assert.match(b[3], /x<sub>v<\/sub>/); assert.doesNotMatch(b[3], /v<sub>x<\/sub>/);
   await ctx.close();
 });
 
@@ -444,9 +447,9 @@ test('15 WPFG II/III: kein Betrag, Station 8 verpflichtend und im Abschluss-Chec
   const r = await page.evaluate(() => {
     const pfeil = /\|<span class="vec">/, gens = [s7leicht, s7standard, s7plus, ...A9.map(a => () => a.gen())];
     const roh = gens.flatMap(g => Array.from({ length: 200 }, () => JSON.stringify(g()))).filter(t => /Betrag/.test(t) || pfeil.test(t.replace(/\\"/g, '"')));
-    return { roh: roh.length, a9: [A9.length, A9MAX, A9PASS], st8: A9.some(a => a.st === 8), short: Object.keys(ST_SHORT).join(''), vor: EXTRA[8].some(a => /Geraden/.test(a.vor || '')), merk: pfeil.test(MERK[7].html) };
+    return { roh: roh.length, a9: [A9.length, A9MAX, A9PASS], st8: A9.some(a => a.st === 8), short: Object.keys(ST_SHORT).join(''), vor: Object.values(EXTRA).flat().some(a => a.vor), extra: [3, 6, 7, 8].map(k => EXTRA[k].length), merk: pfeil.test(MERK[7].html) };
   });
-  assert.deepEqual(r, { roh: 0, a9: [12, 18, 9], st8: true, short: '12345678', vor: false, merk: false });
+  assert.deepEqual(r, { roh: 0, a9: [12, 18, 9], st8: true, short: '12345678', vor: false, extra: [4, 5, 5, 4], merk: false });
   // Freischaltung: nach Station 7 ist 8 offen, 9 erst nach Station 8
   const frei = await page.evaluate(() => { const v = [unlocked(8), unlocked(9)]; for (let n = 1; n <= 7; n++) state[n] = { score: 3, date: 'x', code: '1', niv: '' }; home(); const t = [unlocked(8), unlocked(9), document.querySelector('.stations').textContent, app.textContent]; state[8] = state[7]; return [...v, ...t, unlocked(9)]; });
   assert.deepEqual(frei.slice(0, 4), [false, false, true, false]);

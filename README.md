@@ -72,7 +72,7 @@ Der Lernpfad wurde mit dem Kapitel in „Mathematik 9“ (Westermann, Ausgabe 20
 - Begründung des Satzes mit der Ergänzungsfigur (Station 1), Hinweis „keine negative Lösung“ (Station 2), spitz-/stumpfwinklige Dreiecke und Zahlentripel (Station 3)
 - gleichseitiges Dreieck, Drachenviereck, Quadratdiagonale (Station 4); Pyramide mit rechteckiger Grundfläche und Zylinder (Station 6); Betrag eines Vektors, Gleichschenkligkeit, besondere Vierecke, Punkt auf der x-Achse (Station 7); gleichschenklige Dreiecke in einer Schar (Station 8); Zusatzstation Kathetensatz und Höhensatz
 - Schreibweise: Längen im Koordinatensystem in LE (Quadrate in LE²), Flächen in FE; Pyramide mit E (Mitte von AB) und F (Mitte von BC), Seitenflächenhöhen h<sub>a</sub> und h<sub>b</sub>; Einheiten werden in den Merkkästen und in den Lösungswegen der erzeugten Aufgaben in jeder Rechenzeile mitgeschrieben.
-- Abweichend vom Buch heißen die Koordinaten eines Vektors v im Lernpfad v<sub>x</sub> und v<sub>y</sub> (Buch S. 95: x<sub>v</sub> und y<sub>v</sub>). Der Betrag wird in den Aufgaben mit LE angegeben, das Buch versteht ihn als Maßzahl ohne Einheit.
+- Vektorkoordinaten x<sub>v</sub> und y<sub>v</sub> und der Betrag als Maßzahl ohne Einheit wie im Buch (S. 95). Streckenlängen stehen in LE.
 - Die Diagonalen im Quader heißen wie in der Quader-Tabelle des Buchs (S. 93 Nr. 3): e = Flächendiagonale der Grundfläche, d = Raumdiagonale. Das Buch verwendet beim Würfel (S. 93 Nr. 1) die umgekehrte Bezeichnung.
 
 ### WPFG II/III: Kapitel 6, S. 80–99
@@ -81,7 +81,7 @@ Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG
 
 - **Betrag eines Vektors:** Das Buch führt ihn nur in einer Aufgabe ein (S. 95 Nr. 2b). Er fehlt im Merkkasten, eigene Übungen dazu gibt es nicht. Der Lernpfad lässt ihn in II/III weg.
 - **Station 8:** Das Buch behandelt Geraden y = mx + t schon in Kapitel 2 (S. 16–33), also vor den rechtwinkligen Dreiecken. Streckenlängen in Abhängigkeit von x gehören dort zum Kapitel (S. 97–98) und zur Grundwissen-Seite (S. 99 Nr. 8). Im Lernpfad ist die Station deshalb auch in II/III verpflichtend und Teil des Abschluss-Checks.
-- **Zusatzaufgaben mit „Voraussetzung“:** Quadratische Gleichungen und der Oberflächeninhalt der Pyramide haben im Band 9 für II/III kein eigenes Kapitel. Die drei Aufgaben dazu (Stationen 3, 6 und 8) sind dort in der 9. Jahrgangsstufe nur eingeschränkt geeignet.
+- **Zusatzaufgaben mit „Voraussetzung“:** Quadratische Gleichungen und der Oberflächeninhalt der Pyramide haben im Band 9 für II/III kein eigenes Kapitel. Die drei Aufgaben dazu (Stationen 3, 6 und 8) sind in der Fassung für II/III ausgeblendet.
 - **Sinus, Kosinus und Tangens** stehen auch hier in einem eigenen Kapitel (Kapitel 7) und sind nicht Teil des Lernpfads.
 
 **Hinweis:** In Station 1, 4, 6 und 7 sind neue Schritte hinzugekommen. Auf Geräten mit gespeichertem Fortschritt aus einer älteren Version kann die Station deshalb an einem anderen Schritt fortsetzen. Im Zweifel „Fortschritt zurücksetzen“.
@@ -95,6 +95,7 @@ Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG
 **Wahlpflichtfächergruppe II/III:** Der Lernpfad zeigt ohne Zusatz die Fassung für WPFG I. Mit `?wpfg=2` an der Adresse (`…/index.html?wpfg=2`) erscheint die Fassung für WPFG II/III. Fortschritt und Zurücksetzen gelten je Gruppe getrennt. Unterschiede nach LehrplanPLUS M9 (II/III):
 
 - **Station 7:** ohne „Betrag eines Vektors“ (steht nur im Lehrplan von I). Streckenlängen im Koordinatensystem bleiben.
+- **Zusatzaufgaben:** 48 statt 52. Es entfallen eine Aufgabe zum Betrag und drei Aufgaben mit „Voraussetzung“ (quadratische Gleichungen, Oberflächeninhalt der Pyramide).
 - **Station 8 und 9:** wie in WPFG I. Station 8 setzt Geraden y = mx + t voraus. Im LehrplanPLUS stehen sie in II/III erst in M9, Lernbereich 5, im Schulbuch schon in Kapitel 2. Sie müssen vor Station 8 unterrichtet sein.
 
 **Lehrkraft-Ansicht:** Mit `?lehrer=1` an der Adresse (`…/index.html?lehrer=1`) sind alle Stationen freigeschaltet. Auf der Übersicht steht dann eine Tabelle mit den gültigen Kontrollcodes je Station und Punktzahl für ein wählbares Datum (für den Abschluss-Check je Punktzahl von 9 bis 18). Im Kopf der Seite lässt sich zwischen WPFG I und II/III umschalten; die Auswahl wird auf dem Gerät gemerkt. Unter den Kontrollcodes steht der passende Link für die Klasse.
