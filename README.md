@@ -80,7 +80,7 @@ Der Lernpfad wurde mit dem Kapitel in „Mathematik 9“ (Westermann, Ausgabe 20
 Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG II/III). Aufbau, Seitenzahlen und Schreibweisen entsprechen weitgehend dem Kapitel für WPFG I. Die Stationen 1–7 passen zum Buch. Unterschiede:
 
 - **Betrag eines Vektors:** Das Buch führt ihn nur in einer Aufgabe ein (S. 95 Nr. 2b). Er fehlt im Merkkasten, eigene Übungen dazu gibt es nicht. Der Lernpfad lässt ihn in II/III weg.
-- **Station 8:** Das Buch behandelt Geraden y = mx + t schon in Kapitel 2 (S. 16–33), also vor den rechtwinkligen Dreiecken. Streckenlängen in Abhängigkeit von x gehören dort zum Kapitel (S. 97–98) und zur Grundwissen-Seite (S. 99 Nr. 8). Im Lernpfad ist die Station in II/III bisher freiwillig und nicht Teil des Abschluss-Checks. Wer nach dem Buch unterrichtet, sollte sie mitbearbeiten lassen.
+- **Station 8:** Das Buch behandelt Geraden y = mx + t schon in Kapitel 2 (S. 16–33), also vor den rechtwinkligen Dreiecken. Streckenlängen in Abhängigkeit von x gehören dort zum Kapitel (S. 97–98) und zur Grundwissen-Seite (S. 99 Nr. 8). Im Lernpfad ist die Station deshalb auch in II/III verpflichtend und Teil des Abschluss-Checks.
 - **Zusatzaufgaben mit „Voraussetzung“:** Quadratische Gleichungen und der Oberflächeninhalt der Pyramide haben im Band 9 für II/III kein eigenes Kapitel. Die drei Aufgaben dazu (Stationen 3, 6 und 8) sind dort in der 9. Jahrgangsstufe nur eingeschränkt geeignet.
 - **Sinus, Kosinus und Tangens** stehen auch hier in einem eigenen Kapitel (Kapitel 7) und sind nicht Teil des Lernpfads.
 
@@ -95,10 +95,9 @@ Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG
 **Wahlpflichtfächergruppe II/III:** Der Lernpfad zeigt ohne Zusatz die Fassung für WPFG I. Mit `?wpfg=2` an der Adresse (`…/index.html?wpfg=2`) erscheint die Fassung für WPFG II/III. Fortschritt und Zurücksetzen gelten je Gruppe getrennt. Unterschiede nach LehrplanPLUS M9 (II/III):
 
 - **Station 7:** ohne „Betrag eines Vektors“ (steht nur im Lehrplan von I). Streckenlängen im Koordinatensystem bleiben.
-- **Station 8:** freiwillig, weil Geraden y = mx + t in II/III erst in M9, Lernbereich 5 vorkommen. Das Schulbuch behandelt sie schon vorher (siehe „Abgleich mit dem Schulbuch“). Die Zusatzaufgaben dazu tragen den Hinweis „Voraussetzung“.
-- **Station 9:** nach Station 7 freigeschaltet, 11 Aufgaben ohne Station 8, 16 Punkte, bestanden ab 8.
+- **Station 8 und 9:** wie in WPFG I. Station 8 setzt Geraden y = mx + t voraus. Im LehrplanPLUS stehen sie in II/III erst in M9, Lernbereich 5, im Schulbuch schon in Kapitel 2. Sie müssen vor Station 8 unterrichtet sein.
 
-**Lehrkraft-Ansicht:** Mit `?lehrer=1` an der Adresse (`…/index.html?lehrer=1`) sind alle Stationen freigeschaltet. Auf der Übersicht steht dann eine Tabelle mit den gültigen Kontrollcodes je Station und Punktzahl für ein wählbares Datum (für den Abschluss-Check je Punktzahl von 9 bis 18, in WPFG II/III von 8 bis 16). Im Kopf der Seite lässt sich zwischen WPFG I und II/III umschalten; die Auswahl wird auf dem Gerät gemerkt. Unter den Kontrollcodes steht der passende Link für die Klasse.
+**Lehrkraft-Ansicht:** Mit `?lehrer=1` an der Adresse (`…/index.html?lehrer=1`) sind alle Stationen freigeschaltet. Auf der Übersicht steht dann eine Tabelle mit den gültigen Kontrollcodes je Station und Punktzahl für ein wählbares Datum (für den Abschluss-Check je Punktzahl von 9 bis 18). Im Kopf der Seite lässt sich zwischen WPFG I und II/III umschalten; die Auswahl wird auf dem Gerät gemerkt. Unter den Kontrollcodes steht der passende Link für die Klasse.
 
 **Geteilte iPads:** Auf der Übersicht gibt es den Button „Fortschritt zurücksetzen“ (mit Sicherheitsabfrage). Er löscht den gespeicherten Fortschritt der angezeigten Wahlpflichtfächergruppe auf dem Gerät.
 

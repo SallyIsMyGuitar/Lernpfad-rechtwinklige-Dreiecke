@@ -1748,7 +1748,7 @@ function s10plus(){
 
 /* ====== Station 9: Abschluss-Check ====== */
 // Jede Aufgabe: Station st, Punkte pts; Rest wie bei den Übungsaufgaben (kind, prompt, question, options/correct bzw. answer/tol/unit, solution)
-const A9_ALLE=[
+const A9=[
  {st:1,pts:1,gen(){const L=shuffle(pick([['A','B','C'],['P','Q','R'],['D','E','F'],['K','L','M']])),[R,X,Y]=L;
    return {kind:'mc',prompt:triSvg({vertex:[R,X,Y],rot:pick(ROTS),L1:4,L2:3,w:300}),question:`Im Dreieck ${L.slice().sort().join('')} liegt der rechte Winkel bei ${R}. Welche Gleichung gilt?`,
     options:[`${len(X+Y)}² = ${len(R+X)}² + ${len(R+Y)}²`,`${len(R+X)}² = ${len(X+Y)}² + ${len(R+Y)}²`,`${len(R+Y)}² = ${len(R+X)}² + ${len(X+Y)}²`,`${len(X+Y)} = ${len(R+X)} + ${len(R+Y)}`],correct:0,
@@ -1787,10 +1787,8 @@ const A9_ALLE=[
  {st:7,pts:2,gen:t7tri},
  {st:8,pts:2,gen(){return t8min(s8gen(M8E));}}
 ];
-const A9=A9_ALLE.filter(a=>!(W23&&a.st===8));
 const A9MAX=A9.reduce((s,t)=>s+t.pts,0),A9PASS=Math.ceil(A9MAX/2);
 const ST_SHORT={1:'Satz des Pythagoras',2:'Seitenlängen berechnen',3:'Umkehrung',4:'Ebene Figuren',5:'Extremwerte',6:'Körper',7:'Koordinatensystem',8:'Strecken in Abhängigkeit von x'};
-if(W23)delete ST_SHORT[8];
 function abschluss(body,done){
   const box=h('div');body.append(box);let tasks=[],idx=0;
   function start(){tasks=A9.map(a=>({...a.gen(),st:a.st,pts:a.pts}));idx=0;show();}
@@ -1846,8 +1844,6 @@ function abschluss(body,done){
 }
 
 /* ====== Stationen ====== */
-// frei: freiwillige Station, zählt nicht für Fortschritt, Freischaltung und Abschluss-Check
-const GERADEN='Geraden y = mx + t';
 const STATIONS={
 1:{title:'Den Satz des Pythagoras entdecken',komp:'Seiten im rechtwinkligen Dreieck benennen; den Zusammenhang der Quadratflächen selbst entdecken und formulieren.',
  steps:[
@@ -2177,7 +2173,7 @@ const STATIONS={
     {q:`Ist das Dreieck ABC mit ${ptS('A',0,0)}, ${ptS('B',5,1)} und ${ptS('C',2,5)} rechtwinklig?`,options:['Nein, es ist nicht rechtwinklig.','Ja, der rechte Winkel liegt bei A.','Ja, der rechte Winkel liegt bei B.','Ja, der rechte Winkel liegt bei C.'],explain:`${len('AB')}² = 26; ${len('BC')}² = (−3)² + 4² = 25; ${len('AC')}² = 2² + 5² = 29. Längste Seite ${ov('AC')}: 26 + 25 = 51 ≠ 29 ⇒ nicht rechtwinklig.`}]
  ],done);}}
  ]},
-8:{title:'Streckenlänge in Abhängigkeit von x',frei:W23,komp:'Längen von Strecken zu wandernden Punkten auf einer Geraden als Term in Abhängigkeit von x angeben und mit der quadratischen Ergänzung die kürzeste Strecke bestimmen.',
+8:{title:'Streckenlänge in Abhängigkeit von x',komp:'Längen von Strecken zu wandernden Punkten auf einer Geraden als Term in Abhängigkeit von x angeben und mit der quadratischen Ergänzung die kürzeste Strecke bestimmen.',
  steps:[
  {title:'Experiment: Ein Punkt wandert auf einer Geraden',render:geradeExperiment},
  {title:'Den Term aufstellen',render(body,done){
@@ -2217,7 +2213,7 @@ const STATIONS={
 9:{title:'Abschluss-Check',komp:'Alle Inhalte des Kapitels selbstständig anwenden und erkennen, welche Stationen du noch einmal wiederholen solltest.',
  steps:[
  {title:'Vorbereitung',render(body,done){
-   body.append(h('div',{class:'info',html:`<b>So funktioniert der Abschluss-Check:</b><br>• ${A9.length} Aufgaben aus ${W23?'den Stationen 1 bis 7':'allen Stationen'}, insgesamt ${A9MAX} Punkte<br>• Für jede Aufgabe hast du <b>einen Versuch</b>. Ob deine Antwort stimmt, siehst du erst in der Auswertung.<br>• Bestanden ab <b>${A9PASS} Punkten</b> (50 %)<br>• Du brauchst: Taschenrechner, Stift und Papier für Nebenrechnungen. Rechne Ergebnisse auf zwei Nachkommastellen.<br>• Arbeite ohne Merkheft – so siehst du, was du wirklich kannst.<br>• Dauer: etwa 30 bis 40 Minuten`}));
+   body.append(h('div',{class:'info',html:`<b>So funktioniert der Abschluss-Check:</b><br>• ${A9.length} Aufgaben aus allen Stationen, insgesamt ${A9MAX} Punkte<br>• Für jede Aufgabe hast du <b>einen Versuch</b>. Ob deine Antwort stimmt, siehst du erst in der Auswertung.<br>• Bestanden ab <b>${A9PASS} Punkten</b> (50 %)<br>• Du brauchst: Taschenrechner, Stift und Papier für Nebenrechnungen. Rechne Ergebnisse auf zwei Nachkommastellen.<br>• Arbeite ohne Merkheft – so siehst du, was du wirklich kannst.<br>• Dauer: etwa 30 bis 40 Minuten`}));
    const tb=h('table',{class:'t'},h('tr',{},h('th',{},'Station'),h('th',{},'Aufgaben'),h('th',{},'Punkte')));
    Object.keys(ST_SHORT).forEach(k=>{const a=A9.filter(x=>x.st===+k);tb.append(h('tr',{},h('td',{style:'text-align:left'},`${k}: ${ST_SHORT[k]}`),h('td',{},String(a.length)),h('td',{},String(a.reduce((s,x)=>s+x.pts,0)))));});
    body.append(tb);
@@ -2432,11 +2428,8 @@ const EXTRA={
   sol:`<div>1. Strecke ${ov('AB')} mit 9 cm + 4 cm = 13 cm zeichnen, Teilpunkt D markieren.</div><div>2. Thaleskreis über ${ov('AB')} zeichnen.</div><div>3. Senkrechte zu ${ov('AB')} in D; Schnittpunkt mit dem Thaleskreis ist C.</div><div>4. ${ov('CD')} ist die Höhe h: h² = 9 cm · 4 cm = 36 cm² ⇒ <b>h = 6 cm</b> = Seitenlänge des Quadrats.</div>`}
 ]
 };
-// WPFG II/III: Aufgaben zum Betrag entfallen; Geraden y = mx + t sind dort erst Stoff von M9, Lernbereich 5
-if(W23){
-  Object.keys(EXTRA).forEach(k=>{EXTRA[k]=EXTRA[k].filter(a=>!a.nurI);});
-  EXTRA[8].forEach(a=>{a.vor=[GERADEN,a.vor].filter(Boolean).join(', ');});
-}
+// WPFG II/III: Aufgaben zum Betrag entfallen
+if(W23)Object.keys(EXTRA).forEach(k=>{EXTRA[k]=EXTRA[k].filter(a=>!a.nurI);});
 const XNIV={leicht:nivLabel('leicht'),standard:nivLabel('standard'),plus:nivLabel('plus')};
 function extraList(n){
   const box=h('div');
@@ -2470,13 +2463,12 @@ function extraPage(){
 /* ====== Ansichten ====== */
 function unlocked(n){return TEACHER||n===1||!!state[vorher(n)];}
 // Station, die vor Station n geschafft sein muss
-function vorher(n){return n===10?3:n===9&&W23?7:n-1;}
-const FREI_TXT=`Du brauchst dafür ${GERADEN}. Die Station zählt nicht für den Abschluss-Check.`;
+function vorher(n){return n===10?3:n-1;}
 // Zuletzt in der Übersicht gesehener Stand (nur diese Sitzung): Änderungen werden beim Zurückkehren sichtbar gemacht
 let seen=null;
 function home(){
   fromStation=null;view='home';app.innerHTML='';
-  const core=Object.keys(STATIONS).filter(k=>!STATIONS[k].zusatz&&!STATIONS[k].frei),doneN=core.filter(k=>state[k]).length;
+  const core=Object.keys(STATIONS).filter(k=>!STATIONS[k].zusatz),doneN=core.filter(k=>state[k]).length;
   app.append(h('div',{class:'card'},h('h2',{},'Rechtwinklige Dreiecke'),
     h('p',{html:'Du erarbeitest dieses Kapitel selbstständig. Du entdeckst Regeln, schreibst Merkkästen (<span class="mtag">✏️ Merkheft</span>) in dein Merkheft ab, übst auf deinem Niveau und schließt jede Station mit einem Exit-Ticket ab.'}),
     h('p',{class:'muted'},'Du brauchst: Merkheft, Stift, Taschenrechner, Geodreieck.'),
@@ -2488,7 +2480,7 @@ function home(){
   Object.keys(STATIONS).forEach(k=>{const n=+k,st=STATIONS[n];if(st.zusatz)list.append(h('p',{class:'muted',style:'margin:14px 0 4px'},'Zusatz (freiwillig, ab Station 3 freigeschaltet, zählt nicht für den Abschluss-Check):'));
     const pr=stProgress(n);
     const b=h('button',{class:'stn'+(state[n]?' ok':''),type:'button'},h('div',{class:'nr','aria-hidden':'true'},state[n]?'✓':(st.zusatz?'Z':String(n))),
-      h('div',{class:'stw'},h('div',{class:'t'},st.zusatz?st.title:`Station ${n}: ${st.title}`),h('div',{class:'s'},st.komp),st.frei?h('div',{class:'s'},h('b',{},'Freiwillig: '),FREI_TXT):null,
+      h('div',{class:'stw'},h('div',{class:'t'},st.zusatz?st.title:`Station ${n}: ${st.title}`),h('div',{class:'s'},st.komp),
         pr.pct===0?null:h('div',{class:'stp'},growBar(h('div',{class:'pb',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(pr.pct),'aria-label':`Fortschritt Station ${n}`},h('i')),was?(was.st[n]||0):null,pr.pct,VIEW_MS),h('span',{class:'pct'},`${pr.pct} %`)),
         h('div',{class:'sst'},pr.text)));
     if(!unlocked(n))b.disabled=true;b.addEventListener('click',()=>station(n));list.append(b);
@@ -2515,7 +2507,7 @@ function stProgress(n){
   const stepName=k=>`Schritt ${k+1} von ${len}: ${st.steps[Math.min(k,len-1)].title}`;
   if(r){const t=[`✓ abgeschlossen am ${r.date}`,+n===9?`${r.score} von ${A9MAX} Punkten`:`Exit-Ticket ${r.score} von 3`];if(r.niv)t.push(`geübt: ${r.niv}`);
     t.push(p?`▶ Wiederholung bei ${stepName(p)}`:'↻ zum Wiederholen antippen');return {pct:100,text:t.join(' · ')};}
-  if(!unlocked(n))return {pct:0,text:st.zusatz?'🔒 gesperrt (wird nach Station 3 freigeschaltet)':`🔒 gesperrt (erst ${vorher(+n)===n-1?'die vorige Station':'Station '+vorher(+n)} abschließen)`};
+  if(!unlocked(n))return {pct:0,text:st.zusatz?'🔒 gesperrt (wird nach Station 3 freigeschaltet)':'🔒 gesperrt (erst die vorige Station abschließen)'};
   if(!p)return {pct:0,text:'○ noch nicht begonnen'};
   const nv=nivText((state.niv||{})[n]);
   return {pct:Math.round(p/len*100),text:`▶ fortsetzen bei ${stepName(p)}`+(nv?` · geübt: ${nv}`:'')};
@@ -2562,7 +2554,7 @@ function teacherCard(){
 }
 function station(n){
   const st=STATIONS[n];app.innerHTML='';
-  app.append(h('div',{class:'card'},h('h2',{},st.zusatz?st.title:`Station ${n}: ${st.title}`),h('p',{class:'muted',html:'<b>Ziel:</b> '+st.komp}),st.frei?h('p',{class:'muted'},h('b',{},'Freiwillig: '),FREI_TXT):''));
+  app.append(h('div',{class:'card'},h('h2',{},st.zusatz?st.title:`Station ${n}: ${st.title}`),h('p',{class:'muted',html:'<b>Ziel:</b> '+st.komp})));
   const list=h('div');app.append(list);
   if(EXTRA[n])app.append(extraBox(n));
   view='station';fromStation=n;
