@@ -415,6 +415,69 @@ test('13 Zusatzaufgaben: Voraussetzungen aus anderen Lernbereichen sind angegebe
   await ctx.close();
 });
 
+/* ---------- Wahlpflichtfächergruppen ---------- */
+const openUrl = async (ctx, query) => { const page = await ctx.newPage(); page.on('pageerror', e => { throw e; }); await page.goto(URL + query); return page; };
+// Gesamter Text aller Schritte einer Station, der Merkkästen und der Zusatzaufgaben
+const inhalt = page => page.evaluate(() => {
+  // geführte Aufgaben erscheinen sonst nacheinander; hier alle Fragen auf einmal ausgeben
+  window.guided = (b, items) => items.forEach(t => b.insertAdjacentHTML('beforeend', [t.html, t.q, ...(t.options || []), t.explain, t.hint].filter(Boolean).join(' ')));
+  const d = document.createElement('div');
+  [7, 9].forEach(n => { d.append(STATIONS[n].title, STATIONS[n].komp); STATIONS[n].steps.slice(0, -1).forEach(s => { const b = document.createElement('div'); d.append(b); s.render(b, () => {}); }); });
+  d.insertAdjacentHTML('beforeend', MERK[7].html); d.append(extraList(7));
+  return d.textContent;
+});
+
+test('14 WPFG I bleibt Standard: kein Umschalter für die Klasse, Inhalte unverändert', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  assert.equal(await page.locator('.wsw').count(), 0);
+  assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
+  assert.deepEqual(await page.evaluate(() => [KEY, A9.length, A9MAX, A9PASS, EXTRA[7].length, !!STATIONS[8].frei]), [KEY, 12, 18, 9, 6, false]);
+  assert.match(await inhalt(page), /Betrag/);
+  await ctx.close();
+});
+
+test('15 WPFG II/III: kein Betrag, Station 8 freiwillig, Abschluss-Check ohne Station 8', async () => {
+  const ctx = await newCtx(); const page = await openUrl(ctx, '?wpfg=2');
+  assert.equal(await page.locator('.wsw').count(), 0, 'Umschalter nur in der Lehrkraft-Ansicht');
+  assert.equal(await page.locator('#wpfgTag').textContent(), 'II/III');
+  assert.doesNotMatch(await inhalt(page), /Betrag/);
+  const r = await page.evaluate(() => {
+    const pfeil = /\|<span class="vec">/, gens = [s7leicht, s7standard, s7plus, ...A9.map(a => () => a.gen())];
+    const roh = gens.flatMap(g => Array.from({ length: 200 }, () => JSON.stringify(g()))).filter(t => /Betrag/.test(t) || pfeil.test(t.replace(/\\"/g, '"')));
+    return { roh: roh.length, a9: [A9.length, A9MAX, A9PASS], st8: A9.some(a => a.st === 8), short: Object.keys(ST_SHORT).join(''), vor: EXTRA[8].every(a => /Geraden y = mx \+ t/.test(a.vor)), merk: pfeil.test(MERK[7].html) };
+  });
+  assert.deepEqual(r, { roh: 0, a9: [11, 16, 8], st8: false, short: '1234567', vor: true, merk: false });
+  // Freischaltung: nach Station 7 sind 8 und 9 offen
+  const frei = await page.evaluate(() => { const v = [unlocked(8), unlocked(9)]; for (let n = 1; n <= 7; n++) state[n] = { score: 3, date: 'x', code: '1', niv: '' }; home(); return [...v, unlocked(8), unlocked(9), document.querySelector('.stations').textContent, app.textContent]; });
+  assert.deepEqual(frei.slice(0, 4), [false, false, true, true]);
+  assert.match(frei[4], /Freiwillig: /); assert.match(frei[5], /7 von 8 Stationen geschafft/);
+  await ctx.close();
+});
+
+test('16 Lehrkraft-Ansicht: Umschalter wechselt Gruppe, behält Ansicht, merkt Auswahl, trennt Fortschritt', async () => {
+  const ctx = await newCtx(); const page = await openUrl(ctx, '?lehrer=1');
+  const gewaehlt = () => page.locator('.wsw button[aria-pressed="true"]').textContent();
+  assert.equal(await gewaehlt(), 'WPFG I');
+  await page.evaluate(() => { state.prog = { 2: 1 }; save(); station(7); });
+  await Promise.all([page.waitForEvent('load'), page.locator('.wsw button', { hasText: 'II/III' }).click()]);
+  assert.equal(await gewaehlt(), 'II/III');
+  assert.match(await page.locator('h2').textContent(), /^Station 7: Koordinatensystem: Strecken, Rechtwinkligkeit$/);
+  assert.equal(await page.evaluate(() => (state.prog || {})[2]), undefined, 'eigener Fortschritt');
+  await page.evaluate(() => home());
+  assert.match(await page.locator('.klink').textContent(), /index\.html\?wpfg=2$/);
+  assert.match(await page.locator('.card.teacher').textContent(), /16 von 16/);
+  // Auswahl bleibt ohne Parameter erhalten, gilt aber nur in der Lehrkraft-Ansicht
+  await page.goto(URL + '?lehrer=1'); assert.equal(await gewaehlt(), 'II/III');
+  await page.goto(URL); assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
+  // Zurücksetzen in II/III lässt den Fortschritt von I stehen
+  await page.goto(URL + '?wpfg=2'); await page.evaluate(() => resetAll());
+  assert.equal(JSON.parse(await stored(page)).prog['2'], 1);
+  await page.goto(URL + '?lehrer=1');
+  await Promise.all([page.waitForEvent('load'), page.locator('.wsw button', { hasText: 'WPFG I' }).first().click()]);
+  assert.equal(await gewaehlt(), 'WPFG I');
+  await ctx.close();
+});
+
 (async () => {
   browser = await chromium.launch();
   let failed = 0;

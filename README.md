@@ -82,9 +82,16 @@ Der Lernpfad wurde mit dem Kapitel abgeglichen. Reihenfolge und Kernthemen entsp
 
 **Über GitHub Pages:** im Repository unter *Settings → Pages* den Branch `main` und den Ordner `/ (root)` auswählen. Die Seite ist danach unter `https://<benutzername>.github.io/<repository>/` erreichbar.
 
-**Lehrkraft-Ansicht:** Mit `?lehrer=1` an der Adresse (`…/index.html?lehrer=1`) sind alle Stationen freigeschaltet. Auf der Übersicht steht dann eine Tabelle mit den gültigen Kontrollcodes je Station und Punktzahl für ein wählbares Datum (für den Abschluss-Check je Punktzahl von 9 bis 18).
+**Wahlpflichtfächergruppe II/III:** Der Lernpfad zeigt ohne Zusatz die Fassung für WPFG I. Mit `?wpfg=2` an der Adresse (`…/index.html?wpfg=2`) erscheint die Fassung für WPFG II/III. Fortschritt und Zurücksetzen gelten je Gruppe getrennt. Unterschiede nach LehrplanPLUS M9 (II/III):
 
-**Geteilte iPads:** Auf der Übersicht gibt es den Button „Fortschritt zurücksetzen“ (mit Sicherheitsabfrage). Er löscht alle gespeicherten Daten auf dem Gerät.
+- **Station 7:** ohne „Betrag eines Vektors“ (steht nur im Lehrplan von I). Streckenlängen im Koordinatensystem bleiben.
+- **Station 8:** freiwillig, weil Geraden y = mx + t in II/III erst in M9, Lernbereich 5 vorkommen. Die Zusatzaufgaben dazu tragen den Hinweis „Voraussetzung“.
+- **Station 9:** nach Station 7 freigeschaltet, 11 Aufgaben ohne Station 8, 16 Punkte, bestanden ab 8.
+- Die Fassung für II/III ist noch nicht mit dem Schulbuch der Gruppe abgeglichen.
+
+**Lehrkraft-Ansicht:** Mit `?lehrer=1` an der Adresse (`…/index.html?lehrer=1`) sind alle Stationen freigeschaltet. Auf der Übersicht steht dann eine Tabelle mit den gültigen Kontrollcodes je Station und Punktzahl für ein wählbares Datum (für den Abschluss-Check je Punktzahl von 9 bis 18, in WPFG II/III von 8 bis 16). Im Kopf der Seite lässt sich zwischen WPFG I und II/III umschalten; die Auswahl wird auf dem Gerät gemerkt. Unter den Kontrollcodes steht der passende Link für die Klasse.
+
+**Geteilte iPads:** Auf der Übersicht gibt es den Button „Fortschritt zurücksetzen“ (mit Sicherheitsabfrage). Er löscht den gespeicherten Fortschritt der angezeigten Wahlpflichtfächergruppe auf dem Gerät.
 
 **Fortsetzen:** Erledigte Schritte einer Station werden gespeichert. Nach dem Neuladen geht es beim nächsten offenen Schritt weiter; erledigte Schritte lassen sich erneut ansehen.
 
