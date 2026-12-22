@@ -7,6 +7,7 @@
  * Math.random ist kontrollierbar (window.__q = Warteschlange, danach deterministischer Generator).
  */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -359,6 +360,25 @@ test('9 Erklärvideos: ohne Klick keine Verbindung zu YouTube/Google, nach Klick
     assert.equal(await box.locator('iframe').getAttribute('src'), await page.evaluate(k => 'https://www.youtube-nocookie.com/embed/' + VIDEOS[k].videoId, k));
   }
   assert.ok(extern.length > 0 && extern.every(u => u.startsWith('https://www.youtube-nocookie.com/embed/')));
+  await ctx.close();
+});
+
+test('9b Eigene Erklärvideos: je Schritt von Station 1 eines, Dateien vorhanden, laden erst beim Abspielen', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const clips = await page.evaluate(() => CLIPS);
+  assert.equal(clips[1].length, await page.evaluate(() => STATIONS[1].steps.length));
+  for (const c of clips[1]) for (const e of ['.mp4', '.jpg']) assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'videos', c.datei + e)), c.datei + e);
+  for (let i = 0; i < clips[1].length; i++) {
+    await page.evaluate(k => { state.prog = { 1: k }; station(1); }, i);
+    const v = page.locator('section.step:not(.done) video');
+    assert.equal(await v.count(), 1);
+    assert.equal(await v.getAttribute('src'), 'videos/' + clips[1][i].datei + '.mp4');
+    assert.equal(await v.getAttribute('preload'), 'none');
+  }
+  await page.locator('section.step.done').first().getByRole('button', { name: 'Noch einmal ansehen' }).click();
+  assert.equal(await page.locator('section.step.done video').count(), 1);
+  await page.evaluate(() => station(2));
+  assert.equal(await page.locator('video').count(), 0);
   await ctx.close();
 });
 
