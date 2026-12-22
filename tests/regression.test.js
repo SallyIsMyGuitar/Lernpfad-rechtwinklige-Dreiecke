@@ -431,12 +431,15 @@ test('14 WPFG I bleibt Standard: kein Umschalter für die Klasse, Inhalte unver�
   const ctx = await newCtx(); const page = await open(ctx);
   assert.equal(await page.locator('.wsw').count(), 0);
   assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
-  assert.deepEqual(await page.evaluate(() => [KEY, A9.length, A9MAX, A9PASS, EXTRA[7].length, !!STATIONS[8].frei]), [KEY, 12, 18, 9, 6, false]);
+  assert.deepEqual(await page.evaluate(() => [KEY, A9.length, A9MAX, A9PASS, EXTRA[7].length, A9.some(a => a.st === 8)]), [KEY, 12, 18, 9, 6, true]);
   assert.match(await inhalt(page), /Betrag/);
+  // Betrag wie im Schulbuch: Maßzahl ohne Einheit, Vektorkoordinaten x_v und y_v
+  const b = await page.evaluate(() => { const t = t7betrag(); return [t.unit, t.solution, EXTRA[7][0].sol, MERK[7].html]; });
+  assert.equal(b[0], ''); assert.doesNotMatch(b[1] + b[2], /LE/); assert.match(b[3], /x<sub>v<\/sub>/); assert.doesNotMatch(b[3], /v<sub>x<\/sub>/);
   await ctx.close();
 });
 
-test('15 WPFG II/III: kein Betrag, Station 8 freiwillig, Abschluss-Check ohne Station 8', async () => {
+test('15 WPFG II/III: kein Betrag, Station 8 verpflichtend und im Abschluss-Check', async () => {
   const ctx = await newCtx(); const page = await openUrl(ctx, '?wpfg=2');
   assert.equal(await page.locator('.wsw').count(), 0, 'Umschalter nur in der Lehrkraft-Ansicht');
   assert.equal(await page.locator('#wpfgTag').textContent(), 'II/III');
@@ -444,13 +447,14 @@ test('15 WPFG II/III: kein Betrag, Station 8 freiwillig, Abschluss-Check ohne St
   const r = await page.evaluate(() => {
     const pfeil = /\|<span class="vec">/, gens = [s7leicht, s7standard, s7plus, ...A9.map(a => () => a.gen())];
     const roh = gens.flatMap(g => Array.from({ length: 200 }, () => JSON.stringify(g()))).filter(t => /Betrag/.test(t) || pfeil.test(t.replace(/\\"/g, '"')));
-    return { roh: roh.length, a9: [A9.length, A9MAX, A9PASS], st8: A9.some(a => a.st === 8), short: Object.keys(ST_SHORT).join(''), vor: EXTRA[8].every(a => /Geraden y = mx \+ t/.test(a.vor)), merk: pfeil.test(MERK[7].html) };
+    return { roh: roh.length, a9: [A9.length, A9MAX, A9PASS], st8: A9.some(a => a.st === 8), short: Object.keys(ST_SHORT).join(''), vor: Object.values(EXTRA).flat().some(a => a.vor), extra: [3, 6, 7, 8].map(k => EXTRA[k].length), merk: pfeil.test(MERK[7].html) };
   });
-  assert.deepEqual(r, { roh: 0, a9: [11, 16, 8], st8: false, short: '1234567', vor: true, merk: false });
-  // Freischaltung: nach Station 7 sind 8 und 9 offen
-  const frei = await page.evaluate(() => { const v = [unlocked(8), unlocked(9)]; for (let n = 1; n <= 7; n++) state[n] = { score: 3, date: 'x', code: '1', niv: '' }; home(); return [...v, unlocked(8), unlocked(9), document.querySelector('.stations').textContent, app.textContent]; });
-  assert.deepEqual(frei.slice(0, 4), [false, false, true, true]);
-  assert.match(frei[4], /Freiwillig: /); assert.match(frei[5], /7 von 8 Stationen geschafft/);
+  assert.deepEqual(r, { roh: 0, a9: [12, 18, 9], st8: true, short: '12345678', vor: false, extra: [4, 5, 5, 4], merk: false });
+  // Freischaltung: nach Station 7 ist 8 offen, 9 erst nach Station 8
+  const frei = await page.evaluate(() => { const v = [unlocked(8), unlocked(9)]; for (let n = 1; n <= 7; n++) state[n] = { score: 3, date: 'x', code: '1', niv: '' }; home(); const t = [unlocked(8), unlocked(9), document.querySelector('.stations').textContent, app.textContent]; state[8] = state[7]; return [...v, ...t, unlocked(9)]; });
+  assert.deepEqual(frei.slice(0, 4), [false, false, true, false]);
+  assert.equal(frei[6], true);
+  assert.doesNotMatch(frei[4], /Freiwillig: /); assert.match(frei[5], /7 von 9 Stationen geschafft/);
   await ctx.close();
 });
 
@@ -465,7 +469,7 @@ test('16 Lehrkraft-Ansicht: Umschalter wechselt Gruppe, behält Ansicht, merkt A
   assert.equal(await page.evaluate(() => (state.prog || {})[2]), undefined, 'eigener Fortschritt');
   await page.evaluate(() => home());
   assert.match(await page.locator('.klink').textContent(), /index\.html\?wpfg=2$/);
-  assert.match(await page.locator('.card.teacher').textContent(), /16 von 16/);
+  assert.match(await page.locator('.card.teacher').textContent(), /18 von 18/);
   // Auswahl bleibt ohne Parameter erhalten, gilt aber nur in der Lehrkraft-Ansicht
   await page.goto(URL + '?lehrer=1'); assert.equal(await gewaehlt(), 'II/III');
   await page.goto(URL); assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
