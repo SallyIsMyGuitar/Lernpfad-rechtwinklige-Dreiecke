@@ -386,6 +386,35 @@ test('11 Station 4 gleichseitiges Dreieck: Flächenaufgabe verlangt ungerundetes
   await ctx.close();
 });
 
+test('12 Lösungswege: Einheiten stehen in jeder Rechenzeile (Stationen 2, 4, 6 und Abschluss-Check)', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const zeilen = await page.evaluate(() => {
+    const gens = { s2leicht, s2standard, s2plus, s4leicht, s4standard, s4plus, s6leicht, s6standard, s6plus };
+    A9.forEach((a, i) => { if ([2, 4, 6].includes(a.st)) gens['A9-' + i] = () => a.gen(); });
+    const out = [];
+    for (const [name, g] of Object.entries(gens)) for (let k = 0; k < 300; k++) {
+      const d = document.createElement('div'); d.innerHTML = g().solution;
+      [...d.children].forEach(z => out.push(name + ': ' + z.textContent));
+    }
+    return out;
+  });
+  for (const z of zeilen) {
+    assert.doesNotMatch(z, /(^|[\s(])\d[\d,]*²/, 'Zahl ohne Einheit quadriert');
+    // √2 und √3 als Faktor sind erlaubt, sonst folgt auf den Radikanden eine Einheit
+    assert.doesNotMatch(z, /(?<!· )√\d[\d,]*(?![\d,]| (?:mm|cm|dm|m)\b)/, 'Wurzel ohne Einheit');
+    assert.doesNotMatch(z, /undefined|NaN/);
+  }
+  await ctx.close();
+});
+
+test('13 Zusatzaufgaben: Voraussetzungen aus anderen Lernbereichen sind angegeben', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const r = await page.evaluate(() => [3, 6, 8].map(n => extraList(n).textContent.match(/Voraussetzung: [^A-Z]*[A-ZÄÖÜ][^A-ZÄÖÜ]*/g)));
+  assert.deepEqual(r.map(x => x.length), [1, 1, 1]);
+  assert.match(r[0][0], /quadratische Gleichungen/); assert.match(r[1][0], /Oberflächeninhalt/); assert.match(r[2][0], /quadratische Gleichungen/);
+  await ctx.close();
+});
+
 (async () => {
   browser = await chromium.launch();
   let failed = 0;

@@ -22,6 +22,7 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
 
 - **In jeder Station:** zugeklappter Abschnitt „🧩 Zusatzaufgaben“ unter den Schritten, sichtbar sobald die Station freigeschaltet ist.
 - **Im Kopf der Seite:** Button „🧩 Zusatzaufgaben“ mit allen Aufgaben der freigeschalteten Stationen, druckbar bzw. als PDF (wahlweise mit Tipps und Lösungen).
+- Drei Aufgaben setzen Stoff aus anderen Lernbereichen voraus (quadratische Gleichungen, Oberflächeninhalt der Pyramide). Das steht als „Voraussetzung“ direkt an der Aufgabe.
 - Enthalten sind auch Vertiefungen wie Wurzelspirale, Sichtweite zum Horizont, regelmäßiges Sechseck und 16:9-Bildschirme.
 
 ## Stationen
@@ -30,7 +31,7 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
 |---|---|---|
 | 1 | Den Satz des Pythagoras entdecken und begründen (Ergänzungsfigur) | in Prüfung |
 | 2 | Seitenlängen berechnen (Hypotenuse, Kathete, Einheiten, Lage des rechten Winkels, nur positive Lösung) | in Prüfung |
-| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoräische Zahlentripel) | in Prüfung |
+| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoreische Zahlentripel) | in Prüfung |
 | 4 | Satz des Pythagoras in ebenen Figuren (Rechteck, Quadrat d = a√2, gleichschenkliges und gleichseitiges Dreieck, Raute, Drachenviereck, Trapez) | in Prüfung |
 | 5 | Funktionale Abhängigkeiten und Extremwerte (Strecken und Flächen mit wandernden Punkten, Auffrischung quadratische Ergänzung) | in Prüfung |
 | 6 | Pythagoras in Körpern (Quader, Würfel, gerade Pyramide mit quadratischer und rechteckiger Grundfläche, Zylinder) | in Prüfung |
@@ -58,10 +59,10 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
   | 6 | `6NsbJYZolUk` (Flächen- und Raumdiagonale) | `V2ln5UAbvUw` |
   | 7 | `aTHSNqj5NNM` (Längen im Koordinatensystem) | `WXT2eBFFtu4` |
   | 8 | `ys4pdSN6_sk` (Streckenlänge in Abhängigkeit von x) | `EBAOSt9zTJs` |
-- [ ] Lehrplanbezug der Zusatzstation (Kathetensatz und Höhensatz) klären: im Buch auf einer Vertiefungsseite (S. 89), nicht im Grundwissen S. 99.
+- [x] Lehrplanbezug der Zusatzstation: Kathetensatz und Höhensatz stehen nicht im LehrplanPLUS (M9 I) und im Buch nur auf einer Vertiefungsseite (S. 89). Die Station bleibt als freiwillige Vertiefung.
 - [ ] Nicht umgesetzt (Vertiefungsseiten des Buchs): Kunst-Aufgaben (S. 90), Faltaufgaben (S. 92), Rauten-Scharen mit Geometrieprogramm (S. 97). Wurzelspirale, Horizont, Sechseck und Rauten als Quadrat sind als Zusatzaufgaben enthalten.
 
-Sinus, Kosinus und Tangens gehören nicht zu diesem Kapitel (Buch S. 80–99) und sind deshalb hier nicht vorgesehen.
+**Sinus, Kosinus und Tangens** gehören laut LehrplanPLUS zum selben Lernbereich (M9 I, Lernbereich 3), stehen aber nicht im Buchkapitel 5 (S. 80–99). Dieser Lernpfad deckt sie bewusst nicht ab, sie müssen gesondert unterrichtet werden.
 
 ## Abgleich mit dem Schulbuch (Kapitel 5, S. 80–99)
 
@@ -69,7 +70,7 @@ Der Lernpfad wurde mit dem Kapitel abgeglichen. Reihenfolge und Kernthemen entsp
 
 - Begründung des Satzes mit der Ergänzungsfigur (Station 1), Hinweis „keine negative Lösung“ (Station 2), spitz-/stumpfwinklige Dreiecke und Zahlentripel (Station 3)
 - gleichseitiges Dreieck, Drachenviereck, Quadratdiagonale (Station 4); Pyramide mit rechteckiger Grundfläche und Zylinder (Station 6); Betrag eines Vektors, Gleichschenkligkeit, besondere Vierecke, Punkt auf der x-Achse (Station 7); gleichschenklige Dreiecke in einer Schar (Station 8); Zusatzstation Kathetensatz und Höhensatz
-- Schreibweise: Längen im Koordinatensystem in LE (Quadrate in LE²), Flächen in FE; Pyramide mit E (Mitte von AB) und F (Mitte von BC), Seitenflächenhöhen h<sub>a</sub> und h<sub>b</sub>; Einheiten werden in den Merkkästen in jeder Rechenzeile mitgeschrieben.
+- Schreibweise: Längen im Koordinatensystem in LE (Quadrate in LE²), Flächen in FE; Pyramide mit E (Mitte von AB) und F (Mitte von BC), Seitenflächenhöhen h<sub>a</sub> und h<sub>b</sub>; Einheiten werden in den Merkkästen und in den Lösungswegen der erzeugten Aufgaben in jeder Rechenzeile mitgeschrieben.
 - Die Diagonalen im Quader heißen wie in der Quader-Tabelle des Buchs (S. 93 Nr. 3): e = Flächendiagonale der Grundfläche, d = Raumdiagonale. Das Buch verwendet beim Würfel (S. 93 Nr. 1) die umgekehrte Bezeichnung.
 
 **Hinweis:** In Station 1, 4, 6 und 7 sind neue Schritte hinzugekommen. Auf Geräten mit gespeichertem Fortschritt aus einer älteren Version kann die Station deshalb an einem anderen Schritt fortsetzen. Im Zweifel „Fortschritt zurücksetzen“.
