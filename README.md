@@ -2,7 +2,7 @@
 
 Interaktiver Lernpfad für die **9. Jahrgangsstufe, Wahlpflichtfächergruppe I (Mathematik, Realschule Bayern)**, Kapitel 5 „Rechtwinklige Dreiecke“ (LehrplanPLUS M9, Lernbereich 3). Die Schülerinnen und Schüler erarbeiten das Kapitel selbstständig, entdecken Regeln selbst und üben auf ihrem Niveau.
 
-> **Status: Beta-Phase – in Prüfung.** Alle Stationen werden derzeit von der Lehrkraft fachlich und didaktisch geprüft (u. a. Abgleich mit dem LehrplanPLUS) und sind noch **nicht für den Unterricht freigegeben**. Die Erklärvideos sind eingetragen, aber noch nicht geprüft (siehe „Noch offen“).
+> **Status: für den Unterricht freigegeben** (Lehrkraft, 22.12.2026). Noch offen sind die Abnahme der Erklärvideos und die datenschutzrechtliche Klärung des Hostings (siehe „Noch offen“).
 
 Die Seite besteht aus **einer einzigen Datei** (`index.html`) ohne Abhängigkeiten, Build-Schritte oder Server. Sie läuft im Browser, auch auf dem iPad.
 
@@ -29,24 +29,25 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
 
 | Nr. | Station | Stand |
 |---|---|---|
-| 1 | Den Satz des Pythagoras entdecken und begründen (Ergänzungsfigur) | in Prüfung |
-| 2 | Seitenlängen berechnen (Hypotenuse, Kathete, Einheiten, Lage des rechten Winkels, nur positive Lösung) | in Prüfung |
-| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoreische Zahlentripel) | in Prüfung |
-| 4 | Satz des Pythagoras in ebenen Figuren (Rechteck, Quadrat d = a√2, gleichschenkliges und gleichseitiges Dreieck, Raute, Drachenviereck, Trapez) | in Prüfung |
-| 5 | Funktionale Abhängigkeiten und Extremwerte (Strecken und Flächen mit wandernden Punkten, Auffrischung quadratische Ergänzung) | in Prüfung |
-| 6 | Pythagoras in Körpern (Quader, Würfel, gerade Pyramide mit quadratischer und rechteckiger Grundfläche, Zylinder) | in Prüfung |
-| 7 | Koordinatensystem: Betrag eines Vektors, Streckenlängen, Rechtwinkligkeit und Gleichschenkligkeit prüfen, besondere Vierecke nachweisen, Punkt auf der x-Achse | in Prüfung |
-| 8 | Streckenlänge in Abhängigkeit von x (Punkte P<sub>n</sub> auf einer Geraden, kürzeste Strecke per quadratischer Ergänzung, gleichschenklige Dreiecke in einer Schar) | in Prüfung |
-| 9 | Abschluss-Check | in Prüfung |
-| Z | Zusatz: Kathetensatz und Höhensatz (freiwillig, ab Station 3 freigeschaltet, nicht Teil des Abschluss-Checks) | in Prüfung |
+| 1 | Den Satz des Pythagoras entdecken und begründen (Ergänzungsfigur) | freigegeben |
+| 2 | Seitenlängen berechnen (Hypotenuse, Kathete, Einheiten, Lage des rechten Winkels, nur positive Lösung) | freigegeben |
+| 3 | Umkehrung: Rechtwinkligkeit prüfen (spitz-/stumpfwinklig, pythagoreische Zahlentripel) | freigegeben |
+| 4 | Satz des Pythagoras in ebenen Figuren (Rechteck, Quadrat d = a√2, gleichschenkliges und gleichseitiges Dreieck, Raute, Drachenviereck, Trapez) | freigegeben |
+| 5 | Funktionale Abhängigkeiten und Extremwerte (Strecken und Flächen mit wandernden Punkten, Auffrischung quadratische Ergänzung) | freigegeben |
+| 6 | Pythagoras in Körpern (Quader, Würfel, gerade Pyramide mit quadratischer und rechteckiger Grundfläche, Zylinder) | freigegeben |
+| 7 | Koordinatensystem: Betrag eines Vektors, Streckenlängen, Rechtwinkligkeit und Gleichschenkligkeit prüfen, besondere Vierecke nachweisen, Punkt auf der x-Achse | freigegeben |
+| 8 | Streckenlänge in Abhängigkeit von x (Punkte P<sub>n</sub> auf einer Geraden, kürzeste Strecke per quadratischer Ergänzung, gleichschenklige Dreiecke in einer Schar) | freigegeben |
+| 9 | Abschluss-Check | freigegeben |
+| Z | Zusatz: Kathetensatz und Höhensatz (freiwillig, ab Station 3 freigeschaltet, nicht Teil des Abschluss-Checks) | freigegeben |
 
 **Abschluss-Check (Station 9):** 12 zufällig erzeugte Aufgaben aus den Stationen 1–8 mit insgesamt 18 Punkten (je 1 oder 2 Punkte), ein Versuch pro Aufgabe, die Rückmeldung kommt erst in der Auswertung. Bestanden ab 9 Punkten (50 %). Die Auswertung zeigt die Punkte je Station mit Wiederholungsempfehlung und alle Aufgaben mit Lösungsweg. Ab 9 Punkten erscheint die Check-in-Karte mit Kontrollcode, sonst kann der Check mit neuen Aufgaben wiederholt werden. Keine Note.
 
-**Legende Stand:** *Beta – in Prüfung* = inhaltlich umgesetzt, aber noch nicht von der Lehrkraft geprüft und freigegeben. Nach der Prüfung wird der Stand auf *freigegeben* gesetzt.
+**Legende Stand:** *freigegeben* = von der Lehrkraft für den Unterricht freigegeben. Die Freigabe umfasst nicht die Abnahme der Erklärvideos.
 
 ### Noch offen
 
-- [ ] **Prüfung und Freigabe** aller Stationen 1–9 (fachliche Richtigkeit, Lehrplanbezug LehrplanPLUS M9, Niveau der Aufgaben)
+- [x] **Freigabe** der Stationen 1–9 und der Zusatzstation durch die Lehrkraft (22.12.2026)
+- [ ] **Hosting und Datenschutz:** klären, ob GitHub Pages für den Einsatz in der Klasse nach KDG zulässig ist.
 - [ ] **Erklärvideos prüfen:** Für die Stationen 1–8 sind Videos aus der YouTube-Suche eingetragen (je eine Alternative als Kommentar in `VIDEOS`). Sie sind noch **nicht angesehen und geprüft**. Inhaltliche Lücken: Station 5 behandelt nur die quadratische Ergänzung (ohne Pythagoras), Station 6 nur Quader und Würfel (ohne Pyramide und Zylinder).
 
   | Station | Video-ID | Alternative |
