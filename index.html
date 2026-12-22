@@ -39,7 +39,12 @@ header.top h1{font-size:18px;font-weight:700;margin:0 auto 0 0;flex:1;min-width:
 header.top .wtag{display:block;font-size:13px;font-weight:400;opacity:.75;letter-spacing:0}
 header.top button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:600;cursor:pointer;line-height:1.2}
 header.top button:hover{border-color:#fff}
-header.top button[aria-current="page"]{background:#fff;color:var(--tinte);border-color:#fff}
+header.top .wsw{display:flex}
+header.top:has(.wsw) .lg{display:none}
+header.top:has(.wsw) .wtag{white-space:normal}
+header.top .wsw button:first-child{border-radius:999px 0 0 999px;border-right:0}
+header.top .wsw button:last-child{border-radius:0 999px 999px 0}
+header.top button[aria-pressed="true"],header.top button[aria-current="page"]{background:#fff;color:var(--tinte);border-color:#fff}
 
 main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
 h2{margin:0 0 6px;font-size:28px;line-height:1.2;font-weight:700;color:var(--tinte);letter-spacing:-.01em}
@@ -58,6 +63,7 @@ main>.card:first-child,main>.back+.card{background:transparent;border:0;padding:
 .step.done h3::after{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;vertical-align:2px}
 .resume{border:2px solid var(--blau)}
 .card.teacher{border:2px solid #E0B400}
+.klasse{margin-top:18px}.klink{overflow-wrap:anywhere}
 
 /* Übersicht: Stationen als Pfad */
 .stations{display:grid;gap:10px;position:relative}
@@ -211,6 +217,7 @@ main{overflow-wrap:anywhere}
  header.top h1{font-size:16px;min-width:0;flex:1 0 100%}
  header.top .lg,header.top .wtag{display:none}
  header.top button{padding:6px 8px;font-size:14px;flex:1 1 0;white-space:nowrap;min-height:40px}
+ header.top .wsw{flex:1 0 100%}
  header.top .tbadge{position:absolute;top:8px;right:10px;font-size:12.5px;padding:2px 10px}
 }
 /* Eigene Bausteine dieses Lernpfads (Notation, interaktive Grafiken) */
@@ -232,7 +239,7 @@ svg .hit:hover{stroke:rgba(43,72,168,.35)}
 </head>
 <body>
 <header class="top">
-  <h1><span class="lg">Lernpfad · </span>Rechtwinklige Dreiecke <span class="wtag">Mathematik 9 · Wahlpflichtfächergruppe I</span></h1>
+  <h1><span class="lg">Lernpfad · </span>Rechtwinklige Dreiecke <span class="wtag">Mathematik 9 · Wahlpflichtfächergruppe <span id="wpfgTag">I</span></span></h1>
   <button id="bHome" type="button">Übersicht</button>
   <button id="bMerk" type="button" aria-label="Merkheft-Einträge">📒 Merkheft<span class="lg">-Einträge</span></button>
   <button id="bExtra" type="button" aria-label="Zusatzaufgaben">🧩 Zusatz<span class="lg">aufgaben</span></button>
@@ -243,6 +250,16 @@ svg .hit:hover{stroke:rgba(43,72,168,.35)}
 <script>
 'use strict';
 /* ====== Konfiguration ====== */
+const PARAMS=new URLSearchParams(location.search);
+const TEACHER=PARAMS.has('lehrer');
+// Wahlpflichtfächergruppe: ?wpfg=2 = II/III, sonst I. Nur in der Lehrkraft-Ansicht wird die letzte Auswahl gemerkt.
+const KEY_I='lernpfad-rechtwinklige-dreiecke-v1',WAHL_KEY=KEY_I+'-lehrer-wpfg',ANSICHT_KEY=KEY_I+'-ansicht';
+const W23=(()=>{let g=PARAMS.get('wpfg');
+  if(TEACHER)try{if(g===null)g=localStorage.getItem(WAHL_KEY);else localStorage.setItem(WAHL_KEY,g);}catch(e){}
+  return /^[23]/.test(g||'');})();
+const WPFG=W23?'II/III':'I';
+// Jede Gruppe hat ihren eigenen Fortschritt
+const KEY=KEY_I+(W23?'-wpfg23':'');
 // Erklärvideos: videoId (YouTube) eintragen -> wird erst nach Klick geladen (youtube-nocookie).
 // Ohne videoId erscheint ein Button mit YouTube-Suche zum Suchbegriff.
 const VIDEOS={
@@ -253,11 +270,9 @@ const VIDEOS={
   s4:{videoId:'hnVrwahmekk',query:'Satz des Pythagoras gleichschenkliges Dreieck Raute Höhe'}, // Alt.: QgUUlTbyUKQ
   s5:{videoId:'KJF_wdryWMI',query:'Extremwert quadratische Ergänzung Streckenlänge Satz des Pythagoras'}, // Alt.: GuUwKjE76B0
   s6:{videoId:'6NsbJYZolUk',query:'Raumdiagonale Quader Pyramide Satz des Pythagoras'}, // Alt.: V2ln5UAbvUw
-  s7:{videoId:'aTHSNqj5NNM',query:'Länge einer Strecke Koordinatensystem Betrag Vektor Pythagoras'}, // Alt.: WXT2eBFFtu4
+  s7:{videoId:'aTHSNqj5NNM',query:'Länge einer Strecke Koordinatensystem '+(W23?'':'Betrag Vektor ')+'Pythagoras'}, // Alt.: WXT2eBFFtu4
   s8:{videoId:'ys4pdSN6_sk',query:'Streckenlänge in Abhängigkeit von x Gerade minimale Länge quadratische Ergänzung'} // Alt.: EBAOSt9zTJs
 };
-const KEY='lernpfad-rechtwinklige-dreiecke-v1';
-const TEACHER=new URLSearchParams(location.search).has('lehrer');
 
 /* ====== Helfer ====== */
 const app=document.getElementById('app');
@@ -412,8 +427,8 @@ s² = (5 cm)² + (3 cm)² = 34 cm² ⇒ s ≈ 5,83 cm</div>`},
 <p>Im Koordinatensystem gibt man Längen in <b>Längeneinheiten (LE)</b> und Flächeninhalte in <b>Flächeneinheiten (FE)</b> an.</p>
 <p><b>Vektor</b> von P(x<sub>P</sub> | y<sub>P</sub>) nach Q(x<sub>Q</sub> | y<sub>Q</sub>) („Spitze minus Fuß“):</p>
 <div class="formel">${vec('PQ')} = ${cvec('x<sub>Q</sub> − x<sub>P</sub>','y<sub>Q</sub> − y<sub>P</sub>')}</div>
-<p>Die Koordinaten des Vektors sind die Katheten eines rechtwinkligen Dreiecks. Die Länge des Pfeils heißt <b>Betrag</b> des Vektors:</p>
-<div class="formel">|${vec('v')}| = ${sq('v<sub>x</sub>² + v<sub>y</sub>²')} &nbsp; für &nbsp; ${vec('v')} = ${cvec('v<sub>x</sub>','v<sub>y</sub>')}</div>
+<p>Die Koordinaten des Vektors sind die Katheten eines rechtwinkligen Dreiecks.${W23?'</p>':` Die Maßzahl der Pfeillänge heißt <b>Betrag</b> des Vektors:</p>
+<div class="formel">|${vec('v')}| = ${sq('x<sub>v</sub>² + y<sub>v</sub>²')} &nbsp; für &nbsp; ${vec('v')} = ${cvec('x<sub>v</sub>','y<sub>v</sub>')}</div>`}
 <p><b>Länge der Strecke:</b></p>
 <div class="formel">${len('PQ')} = ${sq('(x<sub>Q</sub> − x<sub>P</sub>)² + (y<sub>Q</sub> − y<sub>P</sub>)²')} LE</div>
 <p><b>Rechtwinkligkeit prüfen:</b> Die Quadrate aller drei Seitenlängen berechnen. Gilt für die beiden kleineren und das größte Quadrat a² + b² = c², ist das Dreieck rechtwinklig (Umkehrung des Satzes des Pythagoras). Der rechte Winkel liegt der längsten Seite gegenüber.<br>
@@ -1398,7 +1413,7 @@ const vecOf=(P,Q)=>[Q[0]-P[0],Q[1]-P[1]];
 // Vektor-Rechnung „Spitze minus Fuß“ als HTML
 function vecCalc2(nP,P,nQ,Q){const v=vecOf(P,Q),neg=z=>z<0?`(${nf(z)})`:nf(z);return `${vec(nP+nQ)} = ${cvec(`${nf(Q[0])} − ${neg(P[0])}`,`${nf(Q[1])} − ${neg(P[1])}`)} = ${cvec(nf(v[0]),nf(v[1]))}`;}
 function lenSol(nP,P,nQ,Q,u='LE'){const v=vecOf(P,Q),s=d2(P,Q),r=Math.sqrt(s);
-  return `<div>${vecCalc2(nP,P,nQ,Q)}</div><div>${len(nP+nQ)} = |${vec(nP+nQ)}| = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} ${u} = ${sq(String(s))} ${u} ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r)} ${u}</b></div>`;}
+  return `<div>${vecCalc2(nP,P,nQ,Q)}</div><div>${len(nP+nQ)} = ${W23?'':`|${vec(nP+nQ)}| ${u} = `}${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} ${u} = ${sq(String(s))} ${u} ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r)} ${u}</b></div>`;}
 function s7fig(pts,o={}){return coordSvg({...KS7,w:340,pts:pts.map(([n,p])=>({n,p})),...o});}
 function triFig(T){const c=[(T.A[0]+T.B[0]+T.C[0])/3,(T.A[1]+T.B[1]+T.C[1])/3],off=p=>{const dx=p[0]-c[0],dy=p[1]-c[1],l=Math.hypot(dx,dy)||1;return [dx/l*.5-.15,-dy/l*.5+.15];};
   return coordSvg({...KS7,w:340,segs:[{a:T.A,b:T.B,col:'#1f2937',w:.05},{a:T.B,b:T.C,col:'#1f2937',w:.05},{a:T.A,b:T.C,col:'#1f2937',w:.05}],pts:['A','B','C'].map(n=>({n,p:T[n],d:off(T[n])}))});}
@@ -1460,9 +1475,9 @@ function t7tri(){
 function t7betrag(){
   let v;do{v=[rint(-9,9),rint(-9,9)];}while(v[0]===0&&v[1]===0);
   const s2=v[0]**2+v[1]**2,r=Math.sqrt(s2);
-  return {kind:'num',unit:'LE',tol:.051,answer:Math.round(r*10)/10,prompt:'',question:`Berechne den Betrag des Vektors ${vec('v')} = ${cvec(nf(v[0]),nf(v[1]))}. Runde auf eine Stelle nach dem Komma.`,
-    badHint:`|${vec('v')}| = ${sq('v<sub>x</sub>² + v<sub>y</sub>²')}`,hints:['Die Koordinaten des Vektors sind die Katheten eines rechtwinkligen Dreiecks.','Beim Quadrieren wird jede Zahl positiv.'],
-    solution:`<div>|${vec('v')}| = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} LE = √${s2} LE ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r,1)} LE</b></div>`};
+  return {kind:'num',unit:'',tol:.051,answer:Math.round(r*10)/10,prompt:'',question:`Berechne den Betrag des Vektors ${vec('v')} = ${cvec(nf(v[0]),nf(v[1]))} als Maßzahl ohne Einheit. Runde auf eine Stelle nach dem Komma.`,
+    badHint:`|${vec('v')}| = ${sq('x<sub>v</sub>² + y<sub>v</sub>²')}`,hints:['Die Koordinaten des Vektors sind die Katheten eines rechtwinkligen Dreiecks.','Beim Quadrieren wird jede Zahl positiv.'],
+    solution:`<div>|${vec('v')}| = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} = √${s2} ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r,1)}</b></div>`};
 }
 function isoGen(iso){
   for(let k=0;k<500;k++){
@@ -1517,7 +1532,7 @@ function t7xachse(){
     hints:[`${len('AB')}² = (x − ${neg(A[0])})² + (0 − ${neg(A[1])})²`,'Die x²-Terme fallen weg, es bleibt eine lineare Gleichung.'],
     solution:`<div>${len('AB')} = ${sq(`(x − ${neg(A[0])})² + (0 − ${neg(A[1])})²`)} LE = ${sq(tA)} LE</div><div>${len('CB')} = ${sq(`(x − ${neg(C[0])})² + (0 − ${neg(C[1])})²`)} LE = ${sq(tC)} LE</div><div>${len('AB')} = ${len('CB')} ⇒ ${tA} = ${tC}</div><div>${poly([-2*A[0]+2*C[0],'x'])} = ${nf(num)} ⇒ x ${Number.isInteger(x)?'=':'≈'} <b>${fmt(x)}</b></div><div>B(${fmt(x)} | 0)</div>`};
 }
-function s7leicht(){const r=Math.random();return r<.35?t7vec():r<.7?t7lenInt():t7betrag();}
+function s7leicht(){const r=Math.random();if(W23)return r<.4?t7vec():t7lenInt();return r<.35?t7vec():r<.7?t7lenInt():t7betrag();}
 function s7standard(){const r=Math.random();return r<.35?t7len():r<.7?t7tri():t7iso();}
 function s7plus(){const r=Math.random();if(r<.25)return t7quad();if(r<.45)return t7xachse();return s7plus0();}
 function s7plus0(){
@@ -2105,21 +2120,21 @@ const STATIONS={
     {q:'Eine gerade quadratische Pyramide hat die Grundkante a = 10 cm und die Höhe h = 12 cm. Wie groß ist die Höhe '+HS+' einer Seitenfläche?',options:['13 cm','√244 cm','17 cm','22 cm'],explain:HS+'² = h² + (a : 2)² = 12² + 5² = 169, also '+HS+' = 13 cm.'}]
  ],done);}}
  ]},
-7:{title:'Koordinatensystem: Strecken, Betrag, Rechtwinkligkeit',komp:'Die Länge von Strecken im Koordinatensystem als Betrag eines Vektors berechnen, Dreiecke auf Rechtwinkligkeit und Gleichschenkligkeit prüfen und besondere Vierecke nachweisen.',
+7:{title:W23?'Koordinatensystem: Strecken, Rechtwinkligkeit':'Koordinatensystem: Strecken, Betrag, Rechtwinkligkeit',komp:`Die Länge von Strecken im Koordinatensystem ${W23?'mit dem Satz des Pythagoras':'als Betrag eines Vektors'} berechnen, Dreiecke auf Rechtwinkligkeit und Gleichschenkligkeit prüfen und besondere Vierecke nachweisen.`,
  steps:[
  {title:'Experiment: Strecken im Koordinatensystem',render:koordExperiment},
  {title:'Vom Vektor zur Länge',render(body,done){
-   videoBlock(body,'s7','<b>Optional:</b> Schau dir ein Erklärvideo zur Länge einer Strecke im Koordinatensystem (Betrag eines Vektors) an.');
+   videoBlock(body,'s7','<b>Optional:</b> Schau dir ein Erklärvideo zur Länge einer Strecke im Koordinatensystem'+(W23?'':' (Betrag eines Vektors)')+' an.');
    body.append(h('div',{class:'info',html:`Erinnerung an die 7. Klasse: Der Vektor ${vec('PQ')} führt von P nach Q. Seine Koordinaten berechnest du mit „Spitze minus Fuß“: ${vec('PQ')} = ${cvec('x<sub>Q</sub> − x<sub>P</sub>','y<sub>Q</sub> − y<sub>P</sub>')}. Im Experiment waren das die gestrichelten Katheten.`}));
    body.append(h('div',{html:s7fig([['P',[1,2]],['Q',[5,5]]],{segs:[{a:[1,2],b:[5,2],col:'#16a34a',dash:true},{a:[5,2],b:[5,5],col:'#ea580c',dash:true},{a:[1,2],b:[5,5],col:'#2563eb',arrow:true}],rights:[{V:[5,2],p1:[1,2],p2:[5,5]}]})}));
    guided(body,[
     {type:'mc',q:`Gegeben sind ${ptS('P',1,2)} und ${ptS('Q',5,5)}. Welche Koordinaten hat ${vec('PQ')}?`,options:[cvec(4,3),cvec('−4','−3'),cvec(6,7),cvec(3,4)],correct:0,explain:`${vec('PQ')} = ${cvec('5 − 1','5 − 2')} = ${cvec(4,3)}`,hint:'Spitze (Q) minus Fuß (P), getrennt für x und y.'},
     {type:'num',q:`Die Koordinaten 4 und 3 sind die Katheten eines rechtwinkligen Dreiecks. Berechne ${len('PQ')}² = 4² + 3².`,unit:'LE²',answer:25,tol:.001,hint:'16 + 9'},
     {type:'num',q:`Wie lang ist die Strecke ${ov('PQ')}?`,unit:'LE',answer:5,tol:.001,hint:'√25'},
-    {type:'mc',html:`<div class="info">Die Länge eines Vektors heißt <b>Betrag</b>: |${vec('PQ')}| = ${sq('4² + 3²')} = 5. Die Strecke ${ov('PQ')} ist genauso lang wie der Vektor: ${len('PQ')} = |${vec('PQ')}|.</div>`,q:`Jetzt mit negativen Koordinaten: ${ptS('A',-2,3)} und ${ptS('B',4,-5)}. Welche Koordinaten hat ${vec('AB')}?`,options:[cvec(6,'−8'),cvec(2,'−2'),cvec('−6',8),cvec(6,8)],correct:0,explain:`${vec('AB')} = ${cvec('4 − (−2)','−5 − 3')} = ${cvec(6,'−8')}`,hint:'4 − (−2) = 4 + 2. Und −5 − 3 = ?'},
+    {type:'mc',html:W23?`<div class="info">Du kannst direkt rechnen: Die Koordinaten des Vektors sind die Katheten, die Strecke ${ov('PQ')} ist die Hypotenuse. ${len('PQ')} = ${sq('4² + 3²')} LE = 5 LE</div>`:`<div class="info">Die Maßzahl der Länge eines Vektorpfeils heißt <b>Betrag</b>: |${vec('PQ')}| = ${sq('4² + 3²')} = 5. Die Strecke ${ov('PQ')} ist genauso lang wie der Vektor: ${len('PQ')} = |${vec('PQ')}| LE = 5 LE.</div>`,q:`Jetzt mit negativen Koordinaten: ${ptS('A',-2,3)} und ${ptS('B',4,-5)}. Welche Koordinaten hat ${vec('AB')}?`,options:[cvec(6,'−8'),cvec(2,'−2'),cvec('−6',8),cvec(6,8)],correct:0,explain:`${vec('AB')} = ${cvec('4 − (−2)','−5 − 3')} = ${cvec(6,'−8')}`,hint:'4 − (−2) = 4 + 2. Und −5 − 3 = ?'},
     {type:'num',q:`Berechne ${len('AB')} = ${sq('6² + (−8)²')}.`,unit:'LE',answer:10,tol:.001,hint:'(−8)² = 64, also 36 + 64 = 100.'},
     {type:'mc',q:`Warum spielt das negative Vorzeichen bei −8 für die Länge keine Rolle?`,options:['Beim Quadrieren wird das Ergebnis nie negativ: (−8)² = 64.','Weil man das Minuszeichen einfach weglassen darf, ohne zu rechnen.','Es spielt eine Rolle: Die Strecke ist dann kürzer.'],correct:0,explain:'Minus mal Minus ergibt Plus. Längen sind nie negativ.',hint:'Rechne (−8) · (−8).'},
-    {type:'mc',q:`Wie lang ist die Strecke, wenn man umgekehrt von B nach A geht, also |${vec('BA')}|?`,options:['Genauso lang: 10 LE',`Länge −10 LE`,'Doppelt so lang: 20 LE'],correct:0,explain:`${vec('BA')} = ${cvec('−6',8)} zeigt in die Gegenrichtung, ist aber genauso lang.`,hint:'Der Vektor zeigt in die andere Richtung. Ändert sich dadurch seine Länge?'}
+    {type:'mc',q:`Wie lang ist die Strecke, wenn man umgekehrt von B nach A geht, also ${len('BA')}?`,options:['Genauso lang: 10 LE',`Länge −10 LE`,'Doppelt so lang: 20 LE'],correct:0,explain:`${vec('BA')} = ${cvec('−6',8)} zeigt in die Gegenrichtung, ist aber genauso lang.`,hint:'Der Vektor zeigt in die andere Richtung. Ändert sich dadurch seine Länge?'}
    ],done);
  }},
  {title:'Rechtwinklige Dreiecke im Koordinatensystem',render(body,done){
@@ -2345,9 +2360,9 @@ const EXTRA={
   sol:`<div>Dachhöhe h = 4,5 m − 2 m = 2,5 m; halbe Grundkante 3 m</div><div>h<sub>a</sub>² = (2,5 m)² + (3 m)² = 15,25 m² ⇒ h<sub>a</sub> ≈ 3,905 m</div><div>s² = 15,25 m² + (3 m)² = 24,25 m² ⇒ s ≈ 4,924 m</div><div>Rohrlänge = 4 · 3,905 m + 4 · 4,924 m ≈ <b>35,3 m</b></div>`}
 ],
 7:[
- {n:'leicht',q:`Berechne den Betrag des Vektors ${vec('v')} = ${cvec(5,'−12')}.`,
-  tip:`|${vec('v')}| = ${sq('v<sub>x</sub>² + v<sub>y</sub>²')}`,
-  sol:`<div>|${vec('v')}| = ${sq('5² + (−12)²')} LE = √169 LE = <b>13 LE</b></div>`},
+ {n:'leicht',nurI:true,q:`Berechne den Betrag des Vektors ${vec('v')} = ${cvec(5,'−12')}.`,
+  tip:`|${vec('v')}| = ${sq('x<sub>v</sub>² + y<sub>v</sub>²')}`,
+  sol:`<div>|${vec('v')}| = ${sq('5² + (−12)²')} = √169 = <b>13</b></div>`},
  {n:'leicht',q:`Berechne die Länge der Strecke ${ov('AB')} mit ${ptS('A',-3,1)} und ${ptS('B',5,7)}.`,
   tip:`Stelle zuerst ${vec('AB')} auf („Spitze minus Fuß“).`,
   sol:`<div>${vec('AB')} = ${cvec('5 − (−3)','7 − 1')} = ${cvec(8,6)}</div><div>${len('AB')} = ${sq('8² + 6²')} LE = √100 LE = <b>10 LE</b></div>`},
@@ -2413,6 +2428,8 @@ const EXTRA={
   sol:`<div>1. Strecke ${ov('AB')} mit 9 cm + 4 cm = 13 cm zeichnen, Teilpunkt D markieren.</div><div>2. Thaleskreis über ${ov('AB')} zeichnen.</div><div>3. Senkrechte zu ${ov('AB')} in D; Schnittpunkt mit dem Thaleskreis ist C.</div><div>4. ${ov('CD')} ist die Höhe h: h² = 9 cm · 4 cm = 36 cm² ⇒ <b>h = 6 cm</b> = Seitenlänge des Quadrats.</div>`}
 ]
 };
+// WPFG II/III: Aufgaben zum Betrag und Aufgaben mit Stoff ohne eigenes Kapitel im Buch 9 II/III (vor) entfallen
+if(W23)Object.keys(EXTRA).forEach(k=>{EXTRA[k]=EXTRA[k].filter(a=>!a.nurI&&!a.vor);});
 const XNIV={leicht:nivLabel('leicht'),standard:nivLabel('standard'),plus:nivLabel('plus')};
 function extraList(n){
   const box=h('div');
@@ -2444,7 +2461,9 @@ function extraPage(){
 }
 
 /* ====== Ansichten ====== */
-function unlocked(n){return TEACHER||n===1||(n===10?!!state[3]:!!state[n-1]);}
+function unlocked(n){return TEACHER||n===1||!!state[vorher(n)];}
+// Station, die vor Station n geschafft sein muss
+function vorher(n){return n===10?3:n-1;}
 // Zuletzt in der Übersicht gesehener Stand (nur diese Sitzung): Änderungen werden beim Zurückkehren sichtbar gemacht
 let seen=null;
 function home(){
@@ -2453,7 +2472,7 @@ function home(){
   app.append(h('div',{class:'card'},h('h2',{},'Rechtwinklige Dreiecke'),
     h('p',{html:'Du erarbeitest dieses Kapitel selbstständig. Du entdeckst Regeln, schreibst Merkkästen (<span class="mtag">✏️ Merkheft</span>) in dein Merkheft ab, übst auf deinem Niveau und schließt jede Station mit einem Exit-Ticket ab.'}),
     h('p',{class:'muted'},'Du brauchst: Merkheft, Stift, Taschenrechner, Geodreieck.'),
-    h('p',{class:'muted'},'Lehrplan: Wahlpflichtfächergruppe I · Mathematik 9 · „Rechtwinklige Dreiecke“'),
+    h('p',{class:'muted'},`Lehrplan: Wahlpflichtfächergruppe ${WPFG} · Mathematik 9 · „Rechtwinklige Dreiecke“`),
     growBar(h('div',{class:'pb'},h('i')),seen&&seen.all,doneN/core.length*100,VIEW_MS),h('p',{class:'muted'},`${doneN} von ${core.length} Stationen geschafft`)));
   const was=seen;seen={all:doneN/core.length*100,st:{},ok:{}};
   const hasData=Object.keys(state).length>0;
@@ -2478,7 +2497,7 @@ function home(){
     app.append(c);}
   if(TEACHER)app.append(teacherCard());
   if(hasData)app.append(h('div',{class:'card'},h('p',{class:'muted',style:'margin-top:0'},'Arbeitest du an einem geteilten iPad? Dann setze am Ende deinen Fortschritt zurück, damit die nächste Person von vorne beginnt.'),
-    h('button',{class:'btn sec',type:'button',onclick:()=>{if(confirm('Wirklich den gesamten Fortschritt auf diesem Gerät löschen? Check-in-Karten und Merkheft-Freischaltungen gehen verloren.')){resetAll();home();}}},'🗑 Fortschritt zurücksetzen')));
+    h('button',{class:'btn sec',type:'button',onclick:()=>{if(confirm(`Wirklich den gesamten Fortschritt (Wahlpflichtfächergruppe ${WPFG}) auf diesem Gerät löschen? Check-in-Karten und Merkheft-Freischaltungen gehen verloren.`)){resetAll();home();}}},'🗑 Fortschritt zurücksetzen')));
   fx(app,'view');
   window.scrollTo(0,0);
 }
@@ -2493,6 +2512,32 @@ function stProgress(n){
   const nv=nivText((state.niv||{})[n]);
   return {pct:Math.round(p/len*100),text:`▶ fortsetzen bei ${stepName(p)}`+(nv?` · geübt: ${nv}`:'')};
 }
+// Link ohne Lehrkraft-Ansicht für die gewählte Gruppe
+function klassenLink(){
+  const url=location.href.split(/[?#]/)[0]+(W23?'?wpfg=2':''),fb=h('span',{class:'muted','aria-live':'polite'}),a=h('a',{href:url,class:'klink'},url);
+  return h('div',{class:'klasse'},h('p',{class:'qt'},`Link für die Klasse (Wahlpflichtfächergruppe ${WPFG})`),a,h('div',{},h('button',{class:'btn sec',type:'button',onclick:async()=>{
+    try{await navigator.clipboard.writeText(url);fb.textContent=' Kopiert.';}
+    catch(e){const g=getSelection();g.removeAllRanges();const rg=document.createRange();rg.selectNodeContents(a);g.addRange(rg);fb.textContent=' Link ist markiert, bitte von Hand kopieren.';}}},'Link kopieren'),fb));
+}
+// Umschalter im Header (nur Lehrkraft-Ansicht): lädt die Seite in der anderen Gruppe neu und öffnet dieselbe Ansicht wieder
+function wpfgUmschalter(){
+  const box=h('div',{class:'wsw',role:'group','aria-label':'Wahlpflichtfächergruppe'});
+  [['1','WPFG I',!W23],['2','II/III',W23]].forEach(([g,text,an])=>box.append(h('button',{type:'button','aria-pressed':String(an),'aria-label':`Wahlpflichtfächergruppe ${g==='1'?'I':'II/III'}`,onclick:()=>{
+    if(an)return;
+    try{sessionStorage.setItem(ANSICHT_KEY,JSON.stringify([view,fromStation]));}catch(e){}
+    const q=new URLSearchParams(location.search);q.set('wpfg',g);location.replace('?'+q);}},text)));
+  document.querySelector('header.top h1').after(box);
+}
+function start(){
+  document.getElementById('wpfgTag').textContent=WPFG;
+  if(!TEACHER)return home();
+  wpfgUmschalter();
+  let v=null;try{v=JSON.parse(sessionStorage.getItem(ANSICHT_KEY));sessionStorage.removeItem(ANSICHT_KEY);}catch(e){}
+  if(!v)return home();
+  if(v[0]==='station'&&STATIONS[v[1]])return station(v[1]);
+  if(v[1])fromStation=v[1];
+  ({merk:merkheft,extra:extraPage}[v[0]]||home)();
+}
 function teacherCard(){
   const card=h('div',{class:'card teacher'},h('h3',{},'Lehrkraft-Ansicht'),h('p',{class:'muted'},'Alle Stationen sind freigeschaltet. Gültige Kontrollcodes für das gewählte Datum:'));
   const inp=h('input',{type:'date',class:'num',style:'width:auto'}),out=h('div');
@@ -2504,7 +2549,7 @@ function teacherCard(){
     for(let sc=A9MAX;sc>=A9PASS;sc--)t9.append(h('tr',{},h('td',{},`${sc} von ${A9MAX}`),h('td',{class:'code',style:'font-size:17px'},codeFor(9,sc,dt))));
     out.append(t,h('p',{class:'muted',style:'margin:12px 0 0'},`Station 9 (Abschluss-Check, bestanden ab ${A9PASS} Punkten):`),t9);};
   inp.addEventListener('change',draw);draw();
-  card.append(h('label',{},'Datum: ',inp),out);
+  card.append(h('label',{},'Datum: ',inp),out,klassenLink());
   return card;
 }
 function station(n){
@@ -2556,7 +2601,7 @@ new MutationObserver(()=>{const m={home:'bHome',merk:'bMerk',extra:'bExtra'};for
 document.getElementById('bHome').addEventListener('click',home);
 document.getElementById('bMerk').addEventListener('click',merkheft);
 document.getElementById('bExtra').addEventListener('click',extraPage);
-home();
+start();
 </script>
 </body>
 </html>
