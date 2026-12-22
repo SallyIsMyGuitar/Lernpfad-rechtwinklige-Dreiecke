@@ -351,7 +351,7 @@ c = 20 cm</div>`},
 a² + b² &gt; c² ⇒ <b>spitzwinkliges</b> Dreieck (γ &lt; 90°)<br>
 a² + b² &lt; c² ⇒ <b>stumpfwinkliges</b> Dreieck (γ &gt; 90°)</p>
 <p><b>Nachweis in 4 Schritten:</b> 1. längste Seite c bestimmen · 2. a² + b² berechnen · 3. c² berechnen · 4. vergleichen und Antwortsatz schreiben.</p>
-<p><b>Pythagoräische Zahlentripel:</b> drei natürliche Zahlen mit a² + b² = c², z. B. (3; 4; 5), (5; 12; 13), (8; 15; 17). Vielfache eines Tripels sind wieder Tripel: (6; 8; 10), (9; 12; 15).</p>
+<p><b>Pythagoreische Zahlentripel:</b> drei natürliche Zahlen mit a² + b² = c², z. B. (3; 4; 5), (5; 12; 13), (8; 15; 17). Vielfache eines Tripels sind wieder Tripel: (6; 8; 10), (9; 12; 15).</p>
 <div class="ex"><b>Beispiel 1:</b> a = 4,5 cm; b = 6 cm; c = 7,5 cm<br>
 a² + b² = (4,5 cm)² + (6 cm)² = 20,25 cm² + 36 cm² = 56,25 cm²<br>
 c² = (7,5 cm)² = 56,25 cm² ⇒ a² + b² = c²<br>
@@ -763,10 +763,12 @@ function s1plus(){
 }
 
 /* ====== Generatoren Station 2 ====== */
+// „=“ bei ganzzahligem bzw. auf zwei Nachkommastellen exaktem Ergebnis, sonst „≈“
+const gl=v=>Math.abs(v*100-Math.round(v*100))<1e-7?'=':'≈';
 function s2solution(isHyp,a,b,c,u){
   const r=x=>fmt(x,2);
-  if(isHyp){const c2=a*a+b*b;return `<div>Hypotenuse gesucht: c² = a² + b²</div><div>c² = ${fmt(a)}² + ${fmt(b)}² = ${r(a*a)} + ${r(b*b)} = ${r(c2)}</div><div>c = √${r(c2)} ≈ <b>${r(Math.sqrt(c2))} ${u}</b></div>`;}
-  const b2=c*c-a*a;return `<div>Kathete gesucht: b² = c² − a²</div><div>b² = ${fmt(c)}² − ${fmt(a)}² = ${r(c*c)} − ${r(a*a)} = ${r(b2)}</div><div>b = √${r(b2)} ≈ <b>${r(Math.sqrt(b2))} ${u}</b></div>`;
+  if(isHyp){const c2=a*a+b*b;return `<div>Hypotenuse gesucht: c² = a² + b²</div><div>c² = (${fmt(a)} ${u})² + (${fmt(b)} ${u})² = ${r(a*a)} ${u}² + ${r(b*b)} ${u}² = ${r(c2)} ${u}²</div><div>c = √${r(c2)} ${u} ${gl(Math.sqrt(c2))} <b>${r(Math.sqrt(c2))} ${u}</b></div>`;}
+  const b2=c*c-a*a;return `<div>Kathete gesucht: b² = c² − a²</div><div>b² = (${fmt(c)} ${u})² − (${fmt(a)} ${u})² = ${r(c*c)} ${u}² − ${r(a*a)} ${u}² = ${r(b2)} ${u}²</div><div>b = √${r(b2)} ${u} ${gl(Math.sqrt(b2))} <b>${r(Math.sqrt(b2))} ${u}</b></div>`;
 }
 function s2task(vals,u){
   const [a,b,c,isHyp]=vals;
@@ -794,19 +796,19 @@ function s2plus(){
   if(w===0){const L=Math.round(rnd(35,65))/10,x=Math.round(rnd(8,22))/10,ans=Math.sqrt(L*L-x*x);
     return {kind:'num',prompt:'',unit:'m',question:`Eine ${fmt(L)} m lange Leiter lehnt an einer senkrechten Wand. Der Fuß der Leiter ist ${fmt(x)} m von der Wand entfernt. Wie hoch reicht die Leiter an der Wand?`,answer:Math.round(ans*100)/100,tol:.0051,
       badHint:'Die Leiter ist die Hypotenuse. Gesucht ist eine Kathete: Höhe² = Leiter² − Abstand².',hints:['Skizziere Wand, Boden und Leiter. Wo ist der rechte Winkel?','Die Leiter liegt dem rechten Winkel gegenüber ⇒ Hypotenuse.'],
-      solution:`<div>Höhe h: h² = ${fmt(L)}² − ${fmt(x)}² = ${fmt(L*L)} − ${fmt(x*x)} = ${fmt(L*L-x*x)}</div><div>h = √${fmt(L*L-x*x)} ≈ <b>${fmt(ans)} m</b></div>`};}
+      solution:`<div>Höhe h: h² = (${fmt(L)} m)² − (${fmt(x)} m)² = ${fmt(L*L)} m² − ${fmt(x*x)} m² = ${fmt(L*L-x*x)} m²</div><div>h = √${fmt(L*L-x*x)} m ${gl(ans)} <b>${fmt(ans)} m</b></div>`};}
   if(w===1){const l=rint(8,40),b=rint(5,l-1),ans=Math.sqrt(l*l+b*b);
     return {kind:'num',prompt:'',unit:'cm',question:`Ein Rechteck ist ${l} cm lang und ${b} cm breit. Wie lang ist seine Diagonale?`,answer:Math.round(ans*100)/100,tol:.0051,
       badHint:'Die Diagonale teilt das Rechteck in zwei rechtwinklige Dreiecke – sie ist die Hypotenuse.',hints:['Zeichne das Rechteck mit einer Diagonale.','Länge und Breite sind die Katheten.'],
-      solution:`<div>d² = ${l}² + ${b}² = ${l*l} + ${b*b} = ${l*l+b*b}</div><div>d = √${l*l+b*b} ≈ <b>${fmt(ans)} cm</b></div>`};}
+      solution:`<div>d² = (${l} cm)² + (${b} cm)² = ${l*l} cm² + ${b*b} cm² = ${l*l+b*b} cm²</div><div>d = √${l*l+b*b} cm ${gl(ans)} <b>${fmt(ans)} cm</b></div>`};}
   if(w===2){const s=rint(4,14),g=rint(1,s-1)*2,ans=Math.sqrt(s*s-(g/2)*(g/2));
     return {kind:'num',prompt:'',unit:'cm',question:`Ein gleichschenkliges Dreieck hat die Schenkellänge ${s} cm und die Basis ${g} cm. Wie lang ist die Höhe auf die Basis?`,answer:Math.round(ans*100)/100,tol:.0051,
       badHint:'Die Höhe halbiert die Basis. So entsteht ein rechtwinkliges Teildreieck mit dem Schenkel als Hypotenuse.',hints:['Zeichne die Höhe ein und markiere den rechten Winkel.',`Die halbe Basis beträgt ${g/2} cm.`],
-      solution:`<div>h² = ${s}² − ${g/2}² = ${s*s} − ${g*g/4} = ${s*s-g*g/4}</div><div>h = √${s*s-g*g/4} ≈ <b>${fmt(ans)} cm</b></div>`};}
+      solution:`<div>h² = (${s} cm)² − (${g/2} cm)² = ${s*s} cm² − ${g*g/4} cm² = ${s*s-g*g/4} cm²</div><div>h = √${s*s-g*g/4} cm ${gl(ans)} <b>${fmt(ans)} cm</b></div>`};}
   const s=rint(3,20),ans=Math.sqrt(2)*s;
   return {kind:'num',prompt:'',unit:'cm',question:`Ein Quadrat hat die Seitenlänge ${s} cm. Wie lang ist seine Diagonale?`,answer:Math.round(ans*100)/100,tol:.0051,
     badHint:'Die Diagonale ist die Hypotenuse eines rechtwinkligen Dreiecks mit zwei gleich langen Katheten.',hints:['Zeichne das Quadrat mit einer Diagonale.'],
-    solution:`<div>d² = ${s}² + ${s}² = ${2*s*s}</div><div>d = √${2*s*s} ≈ <b>${fmt(ans)} cm</b></div>`};
+    solution:`<div>d² = (${s} cm)² + (${s} cm)² = ${2*s*s} cm²</div><div>d = √${2*s*s} cm ≈ <b>${fmt(ans)} cm</b></div>`};
 }
 
 /* ====== Experiment (Station 1) ====== */
@@ -869,13 +871,13 @@ function s2winkel(){
   const conv=given.map((i,j)=>units[j]==='cm'?null:`${fu(v[i],units[j])} ${units[j]} = ${v[i]} cm`).filter(Boolean);
   const prompt=triSvg({vertex:[X,Y,Z],rot:pick(ROTS),mirror:Math.random()<.5,L1:rnd(3,5),L2:rnd(2.5,4.5)})+`<p class="muted">Die Seite a liegt dem Eckpunkt A gegenüber, b liegt B gegenüber, c liegt C gegenüber.</p>`;
   let calc;
-  if(unk===2){const g1=v[given[0]],g2=v[given[1]];calc=`${nm[2]}² = ${g1}² + ${g2}² = ${g1*g1} + ${g2*g2} = ${g1*g1+g2*g2}`;}
-  else{const hy=v[2],kn=v[given.find(i=>i!==2)];calc=`${nm[unk]}² = ${hy}² − ${kn}² = ${hy*hy} − ${kn*kn} = ${hy*hy-kn*kn}`;}
+  if(unk===2){const g1=v[given[0]],g2=v[given[1]];calc=`${nm[2]}² = (${g1} cm)² + (${g2} cm)² = ${g1*g1} cm² + ${g2*g2} cm² = ${g1*g1+g2*g2} cm²`;}
+  else{const hy=v[2],kn=v[given.find(i=>i!==2)];calc=`${nm[unk]}² = (${hy} cm)² − (${kn} cm)² = ${hy*hy} cm² − ${kn*kn} cm² = ${hy*hy-kn*kn} cm²`;}
   return {kind:'num',unit:'cm',prompt,tol:.001,answer:v[unk],
     question:`Im Dreieck ABC ist ${gr[X]} = 90°. Es gilt ${txt.join(' und ')}. Berechne ${nm[unk]} in cm.`,
     badHint:'Welche Seite liegt dem rechten Winkel gegenüber? Sind alle Längen in derselben Einheit?',
     hints:[`Der rechte Winkel liegt bei ${X}. Die Hypotenuse liegt gegenüber: ${nm[2]}.`,'Rechne zuerst alle Längen in cm um.'],
-    solution:`<div>Rechter Winkel bei ${X} (${gr[X]} = 90°) ⇒ Hypotenuse <b>${nm[2]}</b></div>${conv.map(c=>`<div>${c}</div>`).join('')}<div>${calc}</div><div>${nm[unk]} = √${unk===2?v[unk]*v[unk]:v[unk]*v[unk]} = <b>${v[unk]} cm</b></div>`};
+    solution:`<div>Rechter Winkel bei ${X} (${gr[X]} = 90°) ⇒ Hypotenuse <b>${nm[2]}</b></div>${conv.map(c=>`<div>${c}</div>`).join('')}<div>${calc}</div><div>${nm[unk]} = √${v[unk]*v[unk]} cm = <b>${v[unk]} cm</b></div>`};
 }
 
 /* ====== Station 3: Umkehrung ====== */
@@ -902,11 +904,11 @@ function s3len(dec){
 function s3trip(){
   const t=pick(TRIPLES.slice(0,6)),k=rint(2,6),[a,b,c]=t.map(x=>x*k);
   if(Math.random()<.5)return {kind:'num',prompt:'',unit:'',tol:.001,answer:c,
-    question:`(${t.join('; ')}) ist ein pythagoräisches Zahlentripel. Ergänze zu einem weiteren Zahlentripel: (${a}; ${b}; ?)`,
+    question:`(${t.join('; ')}) ist ein pythagoreisches Zahlentripel. Ergänze zu einem weiteren Zahlentripel: (${a}; ${b}; ?)`,
     badHint:'Vielfache eines Zahlentripels sind wieder Zahlentripel. Oder: Berechne '+sq('a² + b²')+'.',hints:[`${a} = ${k} · ${t[0]} und ${b} = ${k} · ${t[1]}`],
     solution:`<div>Alle Zahlen mit ${k} multipliziert: ${k} · ${t[2]} = <b>${c}</b></div><div>Probe: ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b} = ${c}²</div>`};
   const w=rint(0,2),cand=w===0?[a,b,c]:w===1?t.map(x=>x*x):t.map(x=>x+k),ok=cand[0]**2+cand[1]**2===cand[2]**2;
-  return {kind:'mc',prompt:'',question:`Ist (${cand.join('; ')}) ein pythagoräisches Zahlentripel?`,
+  return {kind:'mc',prompt:'',question:`Ist (${cand.join('; ')}) ein pythagoreisches Zahlentripel?`,
     options:['Ja, denn die Summe der Quadrate der beiden kleineren Zahlen ist gleich dem Quadrat der größten Zahl.','Nein, denn die Summe der Quadrate der beiden kleineren Zahlen ist nicht gleich dem Quadrat der größten Zahl.'],correct:ok?0:1,
     badHint:'Prüfe: kleinere Zahl² + mittlere Zahl² = größte Zahl²?',hints:['Nur Vielfache eines Zahlentripels sind sicher wieder Zahlentripel – nicht die Quadrate und nicht „plus eine Zahl“.'],
     solution:`<div>${cand[0]}² + ${cand[1]}² = ${cand[0]**2} + ${cand[1]**2} = <b>${cand[0]**2+cand[1]**2}</b></div><div>${cand[2]}² = <b>${cand[2]**2}</b></div><div>${ok?'Gleich ⇒ Zahlentripel.':'Ungleich ⇒ kein Zahlentripel.'}</div>`};
@@ -920,7 +922,7 @@ function s3area(){
   return {kind:'mc',prompt:'',question:`Über den drei Seiten eines Dreiecks liegen Quadrate mit den Flächeninhalten ${shuffle(ar).map(x=>q(x)+' m²').join('; ')}. Ist das Dreieck rechtwinklig?`,
     options:['Ja, denn die Summe der beiden kleineren Flächeninhalte ist gleich dem größten.','Nein, denn die Summe der beiden kleineren Flächeninhalte ist kleiner als der größte.','Nein, denn die Summe der beiden kleineren Flächeninhalte ist größer als der größte.'],correct:isR?0:(lt?1:2),
     badHint:'Das größte Quadrat gehört zur längsten Seite. Addiere die beiden kleineren Flächeninhalte.',hints:['Welches Quadrat ist am größten? Es liegt an der längsten Seite.','Prüfe: kleinere Fläche + kleinere Fläche = größte Fläche?'],
-    solution:`<div>${q(so[0])} + ${q(so[1])} = <b>${q(so[0]+so[1])}</b></div><div>Größter Flächeninhalt: <b>${q(so[2])}</b></div><div>${isR?'Gleich ⇒ rechtwinklig.':'Ungleich ⇒ nicht rechtwinklig.'}</div>`};
+    solution:`<div>${q(so[0])} m² + ${q(so[1])} m² = <b>${q(so[0]+so[1])} m²</b></div><div>Größter Flächeninhalt: <b>${q(so[2])} m²</b></div><div>${isR?'Gleich ⇒ rechtwinklig.':'Ungleich ⇒ nicht rechtwinklig.'}</div>`};
 }
 function trianglePlot(c){
   const a=3,b=4,g=Math.acos((a*a+b*b-c*c)/(2*a*b)),A=[b*Math.cos(g),-b*Math.sin(g)],B=[a,0],C=[0,0];
@@ -1024,11 +1026,11 @@ function s4leicht0(){
   if(Math.random()<.5)return {kind:'num',unit:'cm',tol:.001,answer:b,prompt:isoSvg({leg:c+' cm',base:2*a+' cm',h:'h = ?'}),
     question:`Das gleichschenklige Dreieck hat die Schenkellänge ${c} cm und die Basis ${2*a} cm. Berechne die Höhe h auf die Basis.`,
     badHint:'Die Höhe halbiert die Basis. Rechtwinkliges Teildreieck: Schenkel = Hypotenuse.',hints:['Zeichne die Höhe ein: Sie teilt das Dreieck in zwei rechtwinklige Dreiecke.',`Die halbe Basis beträgt ${a} cm.`],
-    solution:`<div>Die Höhe halbiert die Basis: ${a} cm</div><div>h² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}</div><div>h = <b>${b} cm</b></div>`};
+    solution:`<div>Die Höhe halbiert die Basis: ${a} cm</div><div>h² = (${c} cm)² − (${a} cm)² = ${c*c} cm² − ${a*a} cm² = ${b*b} cm²</div><div>h = <b>${b} cm</b></div>`};
   return {kind:'num',unit:'cm',tol:.001,answer:c,prompt:rhoSvg({e:`e = ${2*a} cm`,f:`f = ${2*b} cm`,a:'a = ?'}),
     question:`Eine Raute hat die Diagonalen e = ${2*a} cm und f = ${2*b} cm. Berechne die Seitenlänge a.`,
     badHint:'Die Diagonalen halbieren sich senkrecht. Betrachte das Dreieck ABM mit den halben Diagonalen als Katheten.',hints:['Die Diagonalen einer Raute stehen senkrecht aufeinander und halbieren sich.',`Die halben Diagonalen sind ${a} cm und ${b} cm.`],
-    solution:`<div>Halbe Diagonalen: ${a} cm und ${b} cm</div><div>a² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}</div><div>a = <b>${c} cm</b></div>`};
+    solution:`<div>Halbe Diagonalen: ${a} cm und ${b} cm</div><div>a² = (${a} cm)² + (${b} cm)² = ${a*a} cm² + ${b*b} cm² = ${c*c} cm²</div><div>a = <b>${c} cm</b></div>`};
 }
 function s4standard0(){
   if(Math.random()<.5){
@@ -1036,32 +1038,32 @@ function s4standard0(){
     return {kind:'num',unit:'cm²',tol:.08,answer:ar,prompt:isoSvg({leg:fmt(s,1)+' cm',base:fmt(g,1)+' cm',h:'h = ?'}),
       question:`Ein gleichschenkliges Dreieck hat die Schenkellänge ${fmt(s,1)} cm und die Basis ${fmt(g,1)} cm. Berechne den Flächeninhalt (zwei Nachkommastellen; rechne mit dem ungerundeten Zwischenergebnis weiter).`,
       badHint:'Zuerst die Höhe mit dem Satz des Pythagoras, dann A = '+HALF+' · Basis · Höhe.',hints:['Die Höhe halbiert die Basis.',`h² = ${fmt(s,1)}² − ${fmt(g/2,2)}²`,'Flächeninhalt: A = '+HALF+' · g · h'],
-      solution:`<div>h² = ${fmt(s,1)}² − ${fmt(g/2,2)}² = ${fmt(s*s-g*g/4,2)} ⇒ h ≈ ${fmt(hh,2)} cm</div><div>A = ${HALF} · ${fmt(g,1)} cm · ${fmt(hh,2)} cm ≈ <b>${fmt(ar,2)} cm²</b></div>`};
+      solution:`<div>h² = (${fmt(s,1)} cm)² − (${fmt(g/2,2)} cm)² = ${fmt(s*s-g*g/4,2)} cm² ⇒ h ≈ ${fmt(hh,2)} cm</div><div>A = ${HALF} · ${fmt(g,1)} cm · ${fmt(hh,2)} cm ≈ <b>${fmt(ar,2)} cm²</b></div>`};
   }
   const e=rint(40,200),f=rint(40,200),a=Math.sqrt(e*e/4+f*f/4),u=Math.round(4*a*100)/100;
   return {kind:'num',unit:'mm',tol:.03,answer:u,prompt:rhoSvg({e:`e = ${e} mm`,f:`f = ${f} mm`,a:'a = ?'}),
     question:`Eine Raute hat die Diagonalen e = ${e} mm und f = ${f} mm. Berechne ihren Umfang (zwei Nachkommastellen; mit dem ungerundeten Zwischenergebnis weiterrechnen).`,
     badHint:'Zuerst die Seitenlänge a aus den halben Diagonalen, dann u = 4 · a.',hints:['Die Diagonalen halbieren sich senkrecht.',`a² = ${fmt(e/2,1)}² + ${fmt(f/2,1)}²`],
-    solution:`<div>a² = ${fmt(e/2,1)}² + ${fmt(f/2,1)}² = ${fmt(e*e/4+f*f/4,2)} ⇒ a ≈ ${fmt(a,2)} mm</div><div>u = 4 · a ≈ <b>${fmt(u,2)} mm</b></div>`};
+    solution:`<div>a² = (${fmt(e/2,1)} mm)² + (${fmt(f/2,1)} mm)² = ${fmt(e*e/4+f*f/4,2)} mm² ⇒ a ≈ ${fmt(a,2)} mm</div><div>u = 4 · a ≈ <b>${fmt(u,2)} mm</b></div>`};
 }
 function s4plus0(){
   const w=rint(0,3);
   if(w===0){const L=rint(250,400)/10,H=Math.round((L-rint(5,15)/10)*10)/10,x=Math.sqrt(L*L-H*H);
     return {kind:'num',prompt:'',unit:'m',tol:.0051,answer:Math.round(x*100)/100,question:`Ein schiefer Turm ist an der Schräge ${fmt(L,1)} m lang. Seine Spitze liegt ${fmt(H,1)} m senkrecht über dem Boden. Wie groß ist der Überhang (waagrechter Abstand der Spitze vom Fußpunkt)?`,
       badHint:'Skizze: schräge Turmkante = Hypotenuse, Höhe = eine Kathete, Überhang = die andere Kathete.',hints:['Zeichne ein rechtwinkliges Dreieck: senkrechte Höhe, waagrechter Überhang, schräge Turmkante.'],
-      solution:`<div>Überhang x: x² = ${fmt(L,1)}² − ${fmt(H,1)}² = ${fmt(L*L-H*H,2)}</div><div>x ≈ <b>${fmt(x,2)} m</b></div>`};}
+      solution:`<div>Überhang x: x² = (${fmt(L,1)} m)² − (${fmt(H,1)} m)² = ${fmt(L*L-H*H,2)} m²</div><div>x ≈ <b>${fmt(x,2)} m</b></div>`};}
   if(w===1){const B=rint(12,24)/2,s=Math.round((B/2+rint(8,30)/10)*10)/10,hh=Math.sqrt(s*s-B*B/4);
     return {kind:'num',prompt:'',unit:'m',tol:.0051,answer:Math.round(hh*100)/100,question:`Ein Haus ist ${fmt(B,1)} m breit. Das symmetrische Satteldach hat Sparren der Länge ${fmt(s,1)} m (vom First bis zur Traufe). Wie hoch ist der Giebel (Höhe des Firsts über der Traufe)?`,
       badHint:'Der Sparren ist die Hypotenuse. Die halbe Hausbreite ist eine Kathete.',hints:['Zeichne den Giebel als gleichschenkliges Dreieck mit Höhe.',`Halbe Hausbreite: ${fmt(B/2,2)} m.`],
-      solution:`<div>h² = ${fmt(s,1)}² − ${fmt(B/2,2)}² = ${fmt(s*s-B*B/4,2)}</div><div>h ≈ <b>${fmt(hh,2)} m</b></div>`};}
+      solution:`<div>h² = (${fmt(s,1)} m)² − (${fmt(B/2,2)} m)² = ${fmt(s*s-B*B/4,2)} m²</div><div>h ≈ <b>${fmt(hh,2)} m</b></div>`};}
   if(w===2){const g1=rint(10,20),g2=rint(4,g1-3),hh=rint(3,8),d=(g1-g2)/2,s=Math.sqrt(hh*hh+d*d);
     return {kind:'num',prompt:'',unit:'cm',tol:.0051,answer:Math.round(s*100)/100,question:`Ein gleichschenkliges Trapez hat die Grundseiten ${g1} cm und ${g2} cm und die Höhe ${hh} cm. Wie lang ist ein Schenkel?`,
       badHint:'Zeichne die Höhe von einer oberen Ecke nach unten. Es entsteht ein rechtwinkliges Dreieck am Rand.',hints:['Die beiden Dreiecke am Rand sind gleich groß.',`Ihre waagrechte Kathete ist (${g1} − ${g2}) : 2 = ${fmt(d,1)} cm.`],
-      solution:`<div>Waagrechte Kathete: (${g1} − ${g2}) : 2 = ${fmt(d,1)} cm</div><div>s² = ${hh}² + ${fmt(d,1)}² = ${fmt(hh*hh+d*d,2)}</div><div>s ≈ <b>${fmt(s,2)} cm</b></div>`};}
+      solution:`<div>Waagrechte Kathete: (${g1} cm − ${g2} cm) : 2 = ${fmt(d,1)} cm</div><div>s² = (${hh} cm)² + (${fmt(d,1)} cm)² = ${fmt(hh*hh+d*d,2)} cm²</div><div>s ≈ <b>${fmt(s,2)} cm</b></div>`};}
   const a=rint(6,15),e=2*rint(2,a-1),f=2*Math.sqrt(a*a-e*e/4);
   return {kind:'num',prompt:'',unit:'cm',tol:.0051,answer:Math.round(f*100)/100,question:`Eine Raute hat die Seitenlänge ${a} cm und die Diagonale e = ${e} cm. Wie lang ist die andere Diagonale f?`,
     badHint:'Die Diagonalen halbieren sich senkrecht: a ist die Hypotenuse, die halbe Diagonale '+fr('e','2')+' eine Kathete. Am Ende f = 2 · '+fr('f','2')+'.',hints:['Zeichne die Raute mit beiden Diagonalen.',`Halbe Diagonale ${fr('e','2')} = ${e/2} cm.`],
-    solution:`<div class="nw">(${fr('f','2')})² = ${a}² − ${e/2}² = ${a*a-e*e/4}</div><div>${fr('f','2')} ≈ ${fmt(f/2,2)} cm ⇒ f ≈ <b>${fmt(f,2)} cm</b></div>`};
+    solution:`<div class="nw">(${fr('f','2')})² = (${a} cm)² − (${e/2} cm)² = ${a*a-e*e/4} cm²</div><div>${fr('f','2')} ≈ ${fmt(f/2,2)} cm ⇒ f ≈ <b>${fmt(f,2)} cm</b></div>`};
 }
 
 /* ====== Station 5: Funktionale Abhängigkeiten und Extremwerte ====== */
@@ -1116,11 +1118,11 @@ function s5term(a,k){const m=1+k*k;return `${m}x² − ${2*a}x + ${a*a}`;}
 function s5steps(a,k){
   const {m,d,e}=s5data(a,1e9,k),kq=k===1?'x²':`(${k}x)²`;
   return `<div>Rechtwinkliges Dreieck ${PN}B${QN} (rechter Winkel bei B): ${LPB} = (${a} − x) cm; ${LBQ} = ${k===1?'x':k+'x'} cm</div>`+
-    `<div>${LPQ}² = (${a} − x)² + ${kq} = ${a*a} − ${2*a}x + x² + ${k*k===1?'':k*k}x² = ${s5term(a,k)}</div>`+
-    `<div>= ${m}(x² − ${fmt(2*a/m)}x) + ${a*a}</div>`+
-    `<div>= ${m}(x² − ${fmt(2*a/m)}x + ${fmt(d)}² − ${fmt(d)}²) + ${a*a}</div>`+
-    `<div>= ${m}(x − ${fmt(d)})² − ${fmt(m*d*d)} + ${a*a} = ${m}(x − ${fmt(d)})² + ${fmt(e)}</div>`+
-    `<div>(x − ${fmt(d)})² ≥ 0 ⇒ kleinster Wert für x = ${fmt(d)}: ${LPQ}² = ${fmt(e)}</div>`;
+    `<div>${LPQ}² = [(${a} − x)² + ${kq}] cm² = (${a*a} − ${2*a}x + x² + ${k*k===1?'':k*k}x²) cm² = (${s5term(a,k)}) cm²</div>`+
+    `<div>= [${m}(x² − ${fmt(2*a/m)}x) + ${a*a}] cm²</div>`+
+    `<div>= [${m}(x² − ${fmt(2*a/m)}x + ${fmt(d)}² − ${fmt(d)}²) + ${a*a}] cm²</div>`+
+    `<div>= [${m}(x − ${fmt(d)})² − ${fmt(m*d*d)} + ${a*a}] cm² = [${m}(x − ${fmt(d)})² + ${fmt(e)}] cm²</div>`+
+    `<div>(x − ${fmt(d)})² ≥ 0 ⇒ kleinster Wert für x = ${fmt(d)}: ${LPQ}² = ${fmt(e)} cm²</div>`;
 }
 function s5leicht(){
   if(Math.random()<.5){
@@ -1128,7 +1130,7 @@ function s5leicht(){
     return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(v*100)/100,prompt:s5fig(a,b,1),question:s5setup(a,b,1)+` Berechne ${LPQ} für x = ${x} (zwei Nachkommastellen).`,
       badHint:`Setze x = ${x} ein: ${LPB} = ${a} − ${x} und ${LBQ} = ${x}. Dann Satz des Pythagoras im Dreieck ${PN}B${QN}.`,
       hints:[`Der rechte Winkel liegt bei B. ${ov(PN+QN)} ist die Hypotenuse.`,`${LPB} = (${a} − ${x}) cm = ${a-x} cm`],
-      solution:`<div>${LPB} = ${a} cm − ${x} cm = ${a-x} cm; ${LBQ} = ${x} cm</div><div>${LPQ}² = ${a-x}² + ${x}² = ${(a-x)*(a-x)} + ${x*x} = ${(a-x)*(a-x)+x*x}</div><div>${LPQ} = √${(a-x)*(a-x)+x*x} ≈ <b>${fmt(v)} cm</b></div>`};
+      solution:`<div>${LPB} = ${a} cm − ${x} cm = ${a-x} cm; ${LBQ} = ${x} cm</div><div>${LPQ}² = (${a-x} cm)² + (${x} cm)² = ${(a-x)*(a-x)} cm² + ${x*x} cm² = ${(a-x)*(a-x)+x*x} cm²</div><div>${LPQ} = √${(a-x)*(a-x)+x*x} cm ${gl(v)} <b>${fmt(v)} cm</b></div>`};
   }
   const k=Math.random()<.7?1:2,a=pick([6,8,10,12]),b=k===1?a:a+pick([0,2]),kq=k===1?'x':`(${k}x)`;
   return {kind:'mc',prompt:s5fig(a,b,k),question:s5setup(a,b,k)+` Welcher Term gilt für ${LPQ}²?`,
@@ -1166,7 +1168,7 @@ function s5plus(){
       question:s5setup(a,b,1)+` Berechne den größten Flächeninhalt A<sub>max</sub> der Dreiecke ${PN}B${QN}.`,
       badHint:`A(x) = ${HALF} · ${LPB} · ${LBQ} = 0,5 · (${a} − x) · x. Ausmultiplizieren und quadratisch ergänzen (−0,5 ausklammern).`,
       hints:['Die Katheten sind Grundseite und Höhe des rechtwinkligen Dreiecks.',`A(x) = 0,5 · (${a} − x) · x = −0,5x² + ${fmt(a/2)}x`,`= −0,5(x² − ${a}x) = −0,5(x² − ${a}x + ${d}² − ${d}²)`],
-      solution:`<div>A(x) = ${HALF} · (${a} − x) · x = −0,5x² + ${fmt(a/2)}x</div><div>= −0,5(x² − ${a}x + ${d}² − ${d}²)</div><div>= −0,5(x − ${d})² + 0,5 · ${d*d} = −0,5(x − ${d})² + ${fmt(e)}</div><div>Vor der Klammer steht −0,5 &lt; 0 ⇒ größter Wert für x = ${d}</div><div><b>A<sub>max</sub> = ${fmt(e)} cm²</b></div>`};}
+      solution:`<div>A(x) = ${HALF} · (${a} − x) · x cm² = (−0,5x² + ${fmt(a/2)}x) cm²</div><div>= [−0,5(x² − ${a}x + ${d}² − ${d}²)] cm²</div><div>= [−0,5(x − ${d})² + 0,5 · ${d*d}] cm² = [−0,5(x − ${d})² + ${fmt(e)}] cm²</div><div>Vor der Klammer steht −0,5 &lt; 0 ⇒ größter Wert für x = ${d}</div><div><b>A<sub>max</sub> = ${fmt(e)} cm²</b></div>`};}
   if(w===2){const a=pick([5,10,15]),b=rint(Math.ceil(.4*a)+1,a+3),{d,e,max}=s5data(a,b,2),v=Math.sqrt(e);
     return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(v*100)/100,prompt:s5fig(a,b,2),
       question:s5setup(a,b,2)+` Berechne die minimale Länge ${LPQ}<sub>min</sub> (zwei Nachkommastellen).`,
@@ -1270,7 +1272,7 @@ function quaderExperiment(body,done){
 }
 const QUADS=[[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9],[2,6,9,11],[6,6,7,11],[3,4,12,13],[2,5,14,15],[2,10,11,15],[8,9,12,17]];
 function s6dsol(a,b,c,u='cm'){const e2=a*a+b*b,d2=e2+c*c,d=Math.sqrt(d2);
-  return `<div>1. Grundfläche, Dreieck ABC: e² = ${fmt(a)}² + ${fmt(b)}² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(e2)}</div><div>2. Dreieck ACG: d² = e² + c² = ${fmt(e2)} + ${fmt(c)}² = ${fmt(e2)} + ${fmt(c*c)} = ${fmt(d2)}</div><div>d = √${fmt(d2)} ${Number.isInteger(d)?'=':'≈'} <b>${fmt(d)} ${u}</b></div>`;}
+  return `<div>1. Grundfläche, Dreieck ABC: e² = (${fmt(a)} ${u})² + (${fmt(b)} ${u})² = ${fmt(a*a)} ${u}² + ${fmt(b*b)} ${u}² = ${fmt(e2)} ${u}²</div><div>2. Dreieck ACG: d² = e² + c² = ${fmt(e2)} ${u}² + (${fmt(c)} ${u})² = ${fmt(e2)} ${u}² + ${fmt(c*c)} ${u}² = ${fmt(d2)} ${u}²</div><div>d = √${fmt(d2)} ${u} ${Number.isInteger(d)?'=':'≈'} <b>${fmt(d)} ${u}</b></div>`;}
 const QFIG=o=>quaderSvg({a:5,b:3.2,c:3,...o});
 function s6hs(a,hh){const hs2=hh*hh+a*a/4;return {hs2,hs:Math.sqrt(hs2)};}
 function s6leicht(){
@@ -1285,12 +1287,12 @@ function s6leicht(){
       question:`Ein Quader hat die Kantenlängen a = ${a} cm, b = ${b} cm und c = ${c} cm. Berechne die Länge der Flächendiagonale e der Grundfläche ABCD.`,
       badHint:'Die Flächendiagonale liegt in der Grundfläche. Die Höhe c brauchst du hier nicht.',
       hints:['Rechtwinkliges Dreieck ABC mit dem rechten Winkel bei B.','e² = a² + b²'],
-      solution:`<div>Dreieck ABC (rechter Winkel bei B): e² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}</div><div>e = √${a*a+b*b} = <b>${e} cm</b> (die Höhe c wird nicht gebraucht)</div>`};}
+      solution:`<div>Dreieck ABC (rechter Winkel bei B): e² = (${a} cm)² + (${b} cm)² = ${a*a} cm² + ${b*b} cm² = ${a*a+b*b} cm²</div><div>e = √${a*a+b*b} cm = <b>${e} cm</b> (die Höhe c wird nicht gebraucht)</div>`};}
   const a=rint(2,12),r3=a*Math.sqrt(3);
   return {kind:'mc',prompt:'',question:`Ein Würfel hat die Kantenlänge ${a} cm. Wie lang ist seine Raumdiagonale d?`,
     options:[`d = ${a} · √3 cm ≈ ${fmt(r3)} cm`,`d = ${a} · √2 cm ≈ ${fmt(a*Math.SQRT2)} cm`,`d = ${3*a} cm`,`d = ${3*a*a} cm`],correct:0,
     badHint:'Beim Würfel gilt d² = a² + a² + a² = 3a².',hints:['Flächendiagonale: e² = a² + a² = 2a².','Raumdiagonale: d² = e² + a² = 3a².'],
-    solution:`<div>d² = ${a}² + ${a}² + ${a}² = 3 · ${a*a} = ${3*a*a}</div><div>d = √${3*a*a} = ${a} · √3 cm ≈ <b>${fmt(r3)} cm</b></div>`};
+    solution:`<div>d² = (${a} cm)² + (${a} cm)² + (${a} cm)² = 3 · ${a*a} cm² = ${3*a*a} cm²</div><div>d = √${3*a*a} cm = ${a} · √3 cm ≈ <b>${fmt(r3)} cm</b></div>`};
 }
 function s6standard(){
   const w=rint(0,3);
@@ -1302,17 +1304,17 @@ function s6standard(){
     return {kind:'num',unit:'cm',tol:.001,answer:c,prompt:QFIG({la:`a = ${x} cm`,lb:`b = ${y} cm`,lc:'c = ?',d:true,ld:`d = ${d} cm`,tri:'diag',e:true}),
       question:`Ein Quader hat die Länge a = ${x} cm, die Breite b = ${y} cm und eine ${d} cm lange Raumdiagonale. Berechne die Höhe c.`,
       badHint:'Die Raumdiagonale ist die Hypotenuse: c² = d² − e² = d² − a² − b².',hints:['Berechne zuerst e² = a² + b².','Im Dreieck ACG ist c eine Kathete: c² = d² − e².'],
-      solution:`<div>e² = ${x}² + ${y}² = ${x*x+y*y}</div><div>c² = d² − e² = ${d}² − ${x*x+y*y} = ${d*d} − ${x*x+y*y} = ${c*c}</div><div>c = √${c*c} = <b>${c} cm</b></div>`};}
+      solution:`<div>e² = (${x} cm)² + (${y} cm)² = ${x*x+y*y} cm²</div><div>c² = d² − e² = (${d} cm)² − ${x*x+y*y} cm² = ${d*d} cm² − ${x*x+y*y} cm² = ${c*c} cm²</div><div>c = √${c*c} cm = <b>${c} cm</b></div>`};}
   if(w===2){const a=2*rint(2,8),hh=rint(3,15),{hs2,hs}=s6hs(a,hh);
     return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(hs*100)/100,prompt:pyrSvg({a:4,h:5,la:`a = ${a} cm`,lh:'h',hs:true,lhs:HSV+' = ?',tri:'mes'}),
       question:`Eine gerade quadratische Pyramide hat die Grundkante a = ${a} cm und die Höhe h = ${hh} cm. Berechne die Höhe ${HS} einer Seitenfläche (zwei Nachkommastellen).`,
       badHint:`Dreieck MES mit dem rechten Winkel bei M: ${HS}² = h² + (${fr('a','2')})².`,hints:[`|${ov('ME')}| ist die halbe Grundkante: ${a/2} cm.`,`${HS}² = ${hh}² + ${a/2}²`],
-      solution:`<div>${len('ME')} = ${fr('a','2')} = ${a/2} cm</div><div>${HS}² = h² + (${fr('a','2')})² = ${hh}² + ${a/2}² = ${hh*hh} + ${a*a/4} = ${hs2}</div><div>${HS} = √${hs2} ${Number.isInteger(hs)?'=':'≈'} <b>${fmt(hs)} cm</b></div>`};}
+      solution:`<div>${len('ME')} = ${fr('a','2')} = ${a/2} cm</div><div>${HS}² = h² + (${fr('a','2')})² = (${hh} cm)² + (${a/2} cm)² = ${hh*hh} cm² + ${a*a/4} cm² = ${hs2} cm²</div><div>${HS} = √${hs2} cm ${Number.isInteger(hs)?'=':'≈'} <b>${fmt(hs)} cm</b></div>`};}
   const a=rint(15,120)/10,r3=a*Math.sqrt(3);
   return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(r3*100)/100,prompt:quaderSvg({a:3.5,b:3.5,c:3.5,d:true,ld:'d = ?',la:`a = ${fmt(a,1)} cm`}),
     question:`Ein Würfel hat die Kantenlänge a = ${fmt(a,1)} cm. Berechne die Länge seiner Raumdiagonale (zwei Nachkommastellen).`,
     badHint:'Würfel: d = a · √3.',hints:['d² = a² + a² + a² = 3a²'],
-    solution:`<div>d² = 3 · ${fmt(a,1)}² = 3 · ${fmt(a*a)} = ${fmt(3*a*a)}</div><div>d = ${fmt(a,1)} · √3 ≈ <b>${fmt(r3)} cm</b></div>`};
+    solution:`<div>d² = 3 · (${fmt(a,1)} cm)² = 3 · ${fmt(a*a)} cm² = ${fmt(3*a*a)} cm²</div><div>d = ${fmt(a,1)} · √3 cm ≈ <b>${fmt(r3)} cm</b></div>`};
 }
 const HB='h<sub>b</sub>',HBV='h<tspan font-size=".32" dy=".1">b</tspan>';
 function s6rect(){
@@ -1344,22 +1346,22 @@ function s6plus0(){
     return {kind:'mc',prompt:'',question:`Ein Karton ist ${l} cm lang, ${b} cm breit und ${c} cm hoch. Passt ein ${fmt(L/100,2)} m langer, dünner Stab hinein, wenn man ihn schräg legt?`,
       options:['Ja, denn die Raumdiagonale des Kartons ist länger als der Stab.','Nein, denn die Raumdiagonale des Kartons ist kürzer als der Stab.','Ja, denn der Stab ist kürzer als die Summe der drei Kantenlängen.'],correct:fits?0:1,
       badHint:'Die längste Strecke im Quader ist die Raumdiagonale. Rechne alle Längen in cm um und vergleiche.',hints:[`${fmt(L/100,2)} m = ${L} cm`,'d² = l² + b² + c²'],
-      solution:`<div>d² = ${l}² + ${b}² + ${c}² = ${l*l} + ${b*b} + ${c*c} = ${l*l+b*b+c*c}</div><div>d ≈ ${fmt(dd,1)} cm; Stab: ${L} cm</div><div><b>${fits?'Der Stab passt hinein':'Der Stab passt nicht hinein'}</b>, weil ${fits?`${L} cm < ${fmt(dd,1)} cm`:`${L} cm > ${fmt(dd,1)} cm`}.</div>`};}
+      solution:`<div>d² = (${l} cm)² + (${b} cm)² + (${c} cm)² = ${l*l} cm² + ${b*b} cm² + ${c*c} cm² = ${l*l+b*b+c*c} cm²</div><div>d ≈ ${fmt(dd,1)} cm; Stab: ${L} cm</div><div><b>${fits?'Der Stab passt hinein':'Der Stab passt nicht hinein'}</b>, weil ${fits?`${L} cm < ${fmt(dd,1)} cm`:`${L} cm > ${fmt(dd,1)} cm`}.</div>`};}
   if(w===1){const a=2*rint(2,8),hh=rint(3,15),{hs2}=s6hs(a,hh),s2=hs2+a*a/4,s=Math.sqrt(s2);
     return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(s*100)/100,prompt:pyrSvg({a:4,h:5,la:`a = ${a} cm`,lh:'h',hs:true,lhs:HSV,s:true,ls:'s = ?',tri:'bes'}),
       question:`Eine gerade quadratische Pyramide hat die Grundkante a = ${a} cm und die Höhe h = ${hh} cm. Berechne die Länge einer Seitenkante s (zwei Nachkommastellen).`,
       badHint:`Zwei Schritte: zuerst ${HS} im Dreieck MES, dann s im Dreieck BES (rechter Winkel bei E).`,hints:[`${HS}² = h² + (${fr('a','2')})² = ${hh}² + ${a/2}² = ${hs2}`,`s² = ${HS}² + (${fr('a','2')})² = ${hs2} + ${a*a/4}`],
-      solution:`<div>1. Dreieck MES: ${HS}² = ${hh}² + ${a/2}² = ${hh*hh} + ${a*a/4} = ${hs2}</div><div>2. Dreieck BES: s² = ${HS}² + ${a/2}² = ${hs2} + ${a*a/4} = ${s2}</div><div>s = √${s2} ${Number.isInteger(s)?'=':'≈'} <b>${fmt(s)} cm</b></div>`};}
+      solution:`<div>1. Dreieck MES: ${HS}² = (${hh} cm)² + (${a/2} cm)² = ${hh*hh} cm² + ${a*a/4} cm² = ${hs2} cm²</div><div>2. Dreieck BES: s² = ${HS}² + (${a/2} cm)² = ${hs2} cm² + ${a*a/4} cm² = ${s2} cm²</div><div>s = √${s2} cm ${Number.isInteger(s)?'=':'≈'} <b>${fmt(s)} cm</b></div>`};}
   if(w===2){const a=2*rint(2,6),s=rint(Math.ceil(a*.75)+2,16),hs2=s*s-a*a/4,h2=hs2-a*a/4,hh=Math.sqrt(h2);
     return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(hh*100)/100,prompt:pyrSvg({a:4,h:5,la:`a = ${a} cm`,lh:'h = ?',hs:true,lhs:HSV,s:true,ls:'s',tri:'mes'}),
       question:`Bei einer geraden quadratischen Pyramide ist die Grundkante a = ${a} cm und jede Seitenkante s = ${s} cm lang. Berechne die Höhe h der Pyramide (zwei Nachkommastellen).`,
       badHint:`Rückwärts in zwei Schritten: ${HS}² = s² − (${fr('a','2')})², dann h² = ${HS}² − (${fr('a','2')})².`,hints:[`Dreieck BES: ${HS}² = ${s}² − ${a/2}² = ${hs2}`,`Dreieck MES: h² = ${HS}² − ${a/2}²`],
-      solution:`<div>1. Dreieck BES: ${HS}² = ${s}² − ${a/2}² = ${s*s} − ${a*a/4} = ${hs2}</div><div>2. Dreieck MES: h² = ${HS}² − ${a/2}² = ${hs2} − ${a*a/4} = ${h2}</div><div>h = √${h2} ${Number.isInteger(hh)?'=':'≈'} <b>${fmt(hh)} cm</b></div>`};}
+      solution:`<div>1. Dreieck BES: ${HS}² = (${s} cm)² − (${a/2} cm)² = ${s*s} cm² − ${a*a/4} cm² = ${hs2} cm²</div><div>2. Dreieck MES: h² = ${HS}² − (${a/2} cm)² = ${hs2} cm² − ${a*a/4} cm² = ${h2} cm²</div><div>h = √${h2} cm ${Number.isInteger(hh)?'=':'≈'} <b>${fmt(hh)} cm</b></div>`};}
   const d=rint(5,30),a=d/Math.sqrt(3);
   return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(a*100)/100,prompt:quaderSvg({a:3.5,b:3.5,c:3.5,d:true,ld:`d = ${d} cm`,la:'a = ?'}),
     question:`Die Raumdiagonale eines Würfels ist ${d} cm lang. Berechne die Kantenlänge a (zwei Nachkommastellen).`,
     badHint:'d² = 3a², also a² = d² : 3.',hints:['Beim Würfel gilt d² = a² + a² + a² = 3a².',`a² = ${d}² : 3 = ${fmt(d*d/3)}`],
-    solution:`<div>3a² = d² = ${d}² = ${d*d}</div><div>a² = ${d*d} : 3 ≈ ${fmt(d*d/3)}</div><div>a ≈ <b>${fmt(a)} cm</b></div>`};
+    solution:`<div>3a² = d² = (${d} cm)² = ${d*d} cm²</div><div>a² = ${d*d} cm² : 3 ${gl(d*d/3)} ${fmt(d*d/3)} cm²</div><div>a ≈ <b>${fmt(a)} cm</b></div>`};
 }
 
 /* ====== Zeichnen: Koordinatensystem ====== */
@@ -1396,7 +1398,7 @@ const vecOf=(P,Q)=>[Q[0]-P[0],Q[1]-P[1]];
 // Vektor-Rechnung „Spitze minus Fuß“ als HTML
 function vecCalc2(nP,P,nQ,Q){const v=vecOf(P,Q),neg=z=>z<0?`(${nf(z)})`:nf(z);return `${vec(nP+nQ)} = ${cvec(`${nf(Q[0])} − ${neg(P[0])}`,`${nf(Q[1])} − ${neg(P[1])}`)} = ${cvec(nf(v[0]),nf(v[1]))}`;}
 function lenSol(nP,P,nQ,Q,u='LE'){const v=vecOf(P,Q),s=d2(P,Q),r=Math.sqrt(s);
-  return `<div>${vecCalc2(nP,P,nQ,Q)}</div><div>${len(nP+nQ)} = |${vec(nP+nQ)}| = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} = ${sq(String(s))} ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r)} ${u}</b></div>`;}
+  return `<div>${vecCalc2(nP,P,nQ,Q)}</div><div>${len(nP+nQ)} = |${vec(nP+nQ)}| = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} ${u} = ${sq(String(s))} ${u} ${Number.isInteger(r)?'=':'≈'} <b>${fmt(r)} ${u}</b></div>`;}
 function s7fig(pts,o={}){return coordSvg({...KS7,w:340,pts:pts.map(([n,p])=>({n,p})),...o});}
 function triFig(T){const c=[(T.A[0]+T.B[0]+T.C[0])/3,(T.A[1]+T.B[1]+T.C[1])/3],off=p=>{const dx=p[0]-c[0],dy=p[1]-c[1],l=Math.hypot(dx,dy)||1;return [dx/l*.5-.15,-dy/l*.5+.15];};
   return coordSvg({...KS7,w:340,segs:[{a:T.A,b:T.B,col:'#1f2937',w:.05},{a:T.B,b:T.C,col:'#1f2937',w:.05},{a:T.A,b:T.C,col:'#1f2937',w:.05}],pts:['A','B','C'].map(n=>({n,p:T[n],d:off(T[n])}))});}
@@ -1527,7 +1529,7 @@ function s7plus0(){
       hints:[`${vec('PQ')} = ${cvec(`${nf(xQ)} − ${P[0]<0?'('+nf(P[0])+')':nf(P[0])}`,`y − ${P[1]<0?'('+nf(P[1])+')':nf(P[1])}`)} = ${cvec(nf(tr[0]),lin(1,-P[1]).replace(/^x/,'y'))}`,`${tr[0]}² + (${lin(1,-P[1]).replace(/^x/,'y')})² = ${tr[2]*tr[2]}`],
       solution:`<div>${vec('PQ')} = ${cvec(nf(tr[0]),lin(1,-P[1]).replace(/^x/,'y'))}</div><div>${tr[0]}² + (${lin(1,-P[1]).replace(/^x/,'y')})² = ${tr[2]}²</div><div>(${lin(1,-P[1]).replace(/^x/,'y')})² = ${tr[2]*tr[2]} − ${tr[0]*tr[0]} = ${tr[1]*tr[1]}</div><div>${lin(1,-P[1]).replace(/^x/,'y')} = ${tr[1]} oder ${lin(1,-P[1]).replace(/^x/,'y')} = −${tr[1]}</div><div>Wegen y &gt; ${nf(P[1])}: <b>y = ${nf(yQ)}</b></div>`};}
   if(w===1){const T=triGen(Math.random()<.4),ab=Math.sqrt(d2(T.A,T.B)),bc=Math.sqrt(d2(T.B,T.C)),ac=Math.sqrt(d2(T.A,T.C)),u=ab+bc+ac;
-    const r=(n,P,Q)=>{const v=vecOf(P,Q),s=d2(P,Q);return `<div>${len(n)} = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} = ${sq(String(s))} ${Number.isInteger(Math.sqrt(s))?'=':'≈'} ${fmt(Math.sqrt(s))} LE</div>`;};
+    const r=(n,P,Q)=>{const v=vecOf(P,Q),s=d2(P,Q);return `<div>${len(n)} = ${sq(`${sqp(v[0])} + ${sqp(v[1])}`)} LE = ${sq(String(s))} LE ${Number.isInteger(Math.sqrt(s))?'=':'≈'} ${fmt(Math.sqrt(s))} LE</div>`;};
     return {kind:'num',exact:true,unit:'LE',tol:.021,answer:Math.round(u*100)/100,prompt:triFig(T),question:`Berechne den Umfang des Dreiecks ABC mit ${ptS('A',T.A[0],T.A[1])}, ${ptS('B',T.B[0],T.B[1])} und ${ptS('C',T.C[0],T.C[1])} (zwei Nachkommastellen).`,
       badHint:'Berechne alle drei Seitenlängen und addiere sie.',hints:['u = |AB| + |BC| + |AC|',`${vec('AB')} = ${cvec(nf(T.B[0]-T.A[0]),nf(T.B[1]-T.A[1]))}`],
       solution:r('AB',T.A,T.B)+r('BC',T.B,T.C)+r('AC',T.A,T.C)+`<div>u ≈ ${fmt(ab)} LE + ${fmt(bc)} LE + ${fmt(ac)} LE ≈ <b>${fmt(u)} LE</b></div>`};}
@@ -1587,12 +1589,12 @@ function s8fig(p,xs){
 function s8steps(p,upTo=9){
   const q1=poly([1,'x²'],[-2*p.qx,'x'],[p.qx*p.qx,'']),q2=poly([p.m*p.m,'x²'],[2*p.m*p.c,'x'],[p.c*p.c,'']),D=nf(Math.abs(p.d));
   let s=`<div>${VQP}(x) = ${s8vecRaw(p)} = ${s8vec(p)}</div>`;
-  s+=`<div>${LQP}² = (${lin(1,-p.qx)})² + (${lin(p.m,p.c)})² = ${q1} + ${q2} = <b>${s8term(p)}</b></div>`;
+  s+=`<div>${LQP}² = [(${lin(1,-p.qx)})² + (${lin(p.m,p.c)})²] LE² = (${q1} + ${q2}) LE² = <b>(${s8term(p)}) LE²</b></div>`;
   if(upTo<2)return s;
-  s+=`<div>= ${nf(p.A)}(${poly([1,'x²'],[-2*p.d,'x'])}) + ${nf(p.C)}</div>`;
-  s+=`<div>= ${nf(p.A)}(${poly([1,'x²'],[-2*p.d,'x'])} + ${D}² − ${D}²) + ${nf(p.C)}</div>`;
-  s+=`<div>= ${nf(p.A)}(${lin(1,-p.d)})² − ${nf(p.A*p.d*p.d)} + ${nf(p.C)} = <b>${s8scheitel(p)}</b></div>`;
-  s+=`<div>(${lin(1,-p.d)})² ≥ 0 ⇒ kleinster Wert für x = ${nf(p.d)}: ${LQP}² = ${nf(p.e)}</div>`;
+  s+=`<div>= [${nf(p.A)}(${poly([1,'x²'],[-2*p.d,'x'])}) + ${nf(p.C)}] LE²</div>`;
+  s+=`<div>= [${nf(p.A)}(${poly([1,'x²'],[-2*p.d,'x'])} + ${D}² − ${D}²) + ${nf(p.C)}] LE²</div>`;
+  s+=`<div>= [${nf(p.A)}(${lin(1,-p.d)})² − ${nf(p.A*p.d*p.d)} + ${nf(p.C)}] LE² = <b>[${s8scheitel(p)}] LE²</b></div>`;
+  s+=`<div>(${lin(1,-p.d)})² ≥ 0 ⇒ kleinster Wert für x = ${nf(p.d)}: ${LQP}² = ${nf(p.e)} LE²</div>`;
   return s;
 }
 const s8min=p=>`<div>${len('QP<sub>0</sub>')} = √${nf(p.e)} LE ${Number.isInteger(Math.sqrt(p.e))?'=':'≈'} <b>${fmt(Math.sqrt(p.e))} LE</b> mit ${ptS('P<sub>0</sub>',p.d,p.y0)}</div>`;
@@ -1622,7 +1624,7 @@ function t8xmin(p){
 function t8minFromTerm(p){const r=Math.sqrt(p.e);
   return {kind:'num',exact:true,unit:'LE',tol:.0051,answer:Math.round(r*100)/100,prompt:'',question:`Für die Länge der Strecken ${ov('Q'+PN)} gilt ${LQP}² = (${s8term(p)}) LE². Berechne die minimale Länge (zwei Nachkommastellen).`,
     badHint:'Quadratische Ergänzung: Klammere den Faktor vor x² aus und ergänze in der Klammer.',hints:[`${nf(p.A)}(${poly([1,'x²'],[-2*p.d,'x'])}) + ${nf(p.C)}`,`Ergänze (${nf(Math.abs(2*p.d))} : 2)² = ${nf(p.d*p.d)}.`],
-    solution:`<div>${LQP}² = ${s8term(p)}</div>`+s8steps(p).split('</div>').slice(2).join('</div>')+s8min(p)};}
+    solution:`<div>${LQP}² = (${s8term(p)}) LE²</div>`+s8steps(p).split('</div>').slice(2).join('</div>')+s8min(p)};}
 function t8min(p){const r=Math.sqrt(p.e);
   return {kind:'num',exact:true,unit:'LE',tol:.0051,answer:Math.round(r*100)/100,prompt:s8fig(p,p.d-2),question:s8setup(p)+` Berechne die minimale Länge der Strecken ${ov('Q'+PN)} (zwei Nachkommastellen).`,
     badHint:'Term aufstellen, vereinfachen, quadratische Ergänzung – dann die Wurzel aus dem kleinsten Wert ziehen.',hints:S8HINTS(p),solution:s8steps(p)+s8min(p)};}
@@ -1739,19 +1741,19 @@ const A9=[
  {st:2,pts:1,gen(){const a=rint(20,90)/10,b=rint(20,90)/10,c=Math.sqrt(a*a+b*b);
    return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(c*100)/100,prompt:triSvg({labels:[`a = ${fmt(a,1)} cm`,`b = ${fmt(b,1)} cm`,'c = ?'],rot:pick(ROTS),L1:4,L2:3,w:300}),
     question:`Ein rechtwinkliges Dreieck hat die Katheten a = ${fmt(a,1)} cm und b = ${fmt(b,1)} cm. Berechne die Länge der Hypotenuse c (zwei Nachkommastellen).`,
-    solution:`<div>c² = a² + b² = ${fmt(a,1)}² + ${fmt(b,1)}² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(a*a+b*b)}</div><div>c = √${fmt(a*a+b*b)} ≈ <b>${fmt(c)} cm</b></div>`};}},
+    solution:`<div>c² = a² + b² = (${fmt(a,1)} cm)² + (${fmt(b,1)} cm)² = ${fmt(a*a)} cm² + ${fmt(b*b)} cm² = ${fmt(a*a+b*b)} cm²</div><div>c = √${fmt(a*a+b*b)} cm ${gl(c)} <b>${fmt(c)} cm</b></div>`};}},
  {st:2,pts:2,gen(){const t=pick(TRIPLES.filter(x=>x[2]<=25)),k=pick([2,3,4,5]),[a,b,c]=t.map(x=>x*k);
    return {kind:'num',unit:'cm',tol:.001,answer:b,prompt:'',question:`In einem rechtwinkligen Dreieck ist die Hypotenuse ${fmt(c/10)} dm lang, eine Kathete ist ${a} cm lang. Berechne die Länge der anderen Kathete in cm.`,
-    solution:`<div>${fmt(c/10)} dm = ${c} cm</div><div>b² = c² − a² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}</div><div>b = √${b*b} = <b>${b} cm</b></div>`};}},
+    solution:`<div>${fmt(c/10)} dm = ${c} cm</div><div>b² = c² − a² = (${c} cm)² − (${a} cm)² = ${c*c} cm² − ${a*a} cm² = ${b*b} cm²</div><div>b = √${b*b} cm = <b>${b} cm</b></div>`};}},
  {st:3,pts:1,gen(){const t=pick(TRIPLES),k=pick([.5,1,1.5,2]);let s=t.map(x=>x*k);if(Math.random()<.5)s[2]+=pick([-1,1])*k;const so=s.slice().sort((x,y)=>x-y),right=Math.abs(so[0]**2+so[1]**2-so[2]**2)<1e-9;
    const names=['a','b','c'],perm=shuffle([0,1,2]),sides={};perm.forEach((pi,i)=>sides[names[i]]=s[pi]);const longest=names.find(n=>sides[n]===Math.max(...s)),other=names.find(n=>n!==longest);
    const sm=names.filter(n=>n!==longest),q=v=>fmt(v*v);
    return {kind:'mc',prompt:'',question:`Ein Dreieck hat die Seitenlängen a = ${fmt(sides.a)} cm, b = ${fmt(sides.b)} cm und c = ${fmt(sides.c)} cm. Welche Aussage ist richtig?`,
     options:[`Das Dreieck ist rechtwinklig. Der rechte Winkel liegt der Seite ${longest} gegenüber.`,`Das Dreieck ist rechtwinklig. Der rechte Winkel liegt der Seite ${other} gegenüber.`,'Das Dreieck ist nicht rechtwinklig.'],correct:right?0:2,
-    solution:`<div>Längste Seite: ${longest} = ${fmt(sides[longest])} cm</div><div>${sm[0]}² + ${sm[1]}² = ${q(sides[sm[0]])} + ${q(sides[sm[1]])} = ${fmt(sides[sm[0]]**2+sides[sm[1]]**2)}; ${longest}² = ${q(sides[longest])}</div><div><b>${right?`Gleich ⇒ rechtwinklig, der rechte Winkel liegt ${longest} gegenüber.`:'Ungleich ⇒ nicht rechtwinklig.'}</b></div>`};}},
+    solution:`<div>Längste Seite: ${longest} = ${fmt(sides[longest])} cm</div><div>${sm[0]}² + ${sm[1]}² = ${q(sides[sm[0]])} cm² + ${q(sides[sm[1]])} cm² = ${fmt(sides[sm[0]]**2+sides[sm[1]]**2)} cm²; ${longest}² = ${q(sides[longest])} cm²</div><div><b>${right?`Gleich ⇒ rechtwinklig, der rechte Winkel liegt ${longest} gegenüber.`:'Ungleich ⇒ nicht rechtwinklig.'}</b></div>`};}},
  {st:4,pts:2,gen(){const t=pick(TRIPLES.filter(x=>x[2]<=17)),k=pick([.5,1,1.5,2]),hb=t[0]*k,hh=t[1]*k,s=t[2]*k,A=hb*hh;
    return {kind:'num',unit:'cm²',tol:.001,answer:A,prompt:isoSvg({leg:`${fmt(s)} cm`,h:'h',base:`${fmt(2*hb)} cm`}),sketch:true,question:`Ein gleichschenkliges Dreieck ABC hat die Basis ${len('AB')} = ${fmt(2*hb)} cm. Die beiden Schenkel sind jeweils ${fmt(s)} cm lang. Berechne den Flächeninhalt.`,
-    solution:`<div>Die Höhe halbiert die Basis: ${len('AM')} = ${fmt(hb)} cm</div><div>h² = ${fmt(s)}² − ${fmt(hb)}² = ${fmt(s*s)} − ${fmt(hb*hb)} = ${fmt(hh*hh)} ⇒ h = ${fmt(hh)} cm</div><div>A = ${HALF} · ${fmt(2*hb)} cm · ${fmt(hh)} cm = <b>${fmt(A)} cm²</b></div>`};}},
+    solution:`<div>Die Höhe halbiert die Basis: ${len('AM')} = ${fmt(hb)} cm</div><div>h² = (${fmt(s)} cm)² − (${fmt(hb)} cm)² = ${fmt(s*s)} cm² − ${fmt(hb*hb)} cm² = ${fmt(hh*hh)} cm² ⇒ h = ${fmt(hh)} cm</div><div>A = ${HALF} · ${fmt(2*hb)} cm · ${fmt(hh)} cm = <b>${fmt(A)} cm²</b></div>`};}},
  {st:5,pts:1,gen(){const a=pick([6,8,10,12]);
    return {kind:'mc',prompt:s5fig(a,a,1),sketch:true,question:s5setup(a,a,1)+` Welcher Term gilt für ${LPQ}²?`,
     options:[`(${a} − x)² + x²`,`(${a} + x)² + x²`,`${a}² + x²`,`(${a} − x)² − x²`],correct:0,
@@ -1765,7 +1767,7 @@ const A9=[
  {st:6,pts:1,gen(){const a=2*rint(2,8),hh=rint(3,15),{hs2,hs}=s6hs(a,hh);
    return {kind:'num',unit:'cm',tol:.0051,answer:Math.round(hs*100)/100,prompt:pyrSvg({a:4,h:5,la:`a = ${a} cm`,lh:'h',hs:true,lhs:HSV+' = ?',tri:'mes',w:300}),sketch:true,
     question:`Eine gerade quadratische Pyramide hat die Grundkante a = ${a} cm und die Höhe h = ${hh} cm. Berechne die Höhe ${HS} einer Seitenfläche (zwei Nachkommastellen).`,
-    solution:`<div>${len('ME')} = ${fr('a','2')} = ${a/2} cm</div><div>${HS}² = h² + (${fr('a','2')})² = ${hh}² + ${a/2}² = ${hh*hh} + ${a*a/4} = ${hs2}</div><div>${HS} = √${hs2} ${Number.isInteger(hs)?'=':'≈'} <b>${fmt(hs)} cm</b></div>`};}},
+    solution:`<div>${len('ME')} = ${fr('a','2')} = ${a/2} cm</div><div>${HS}² = h² + (${fr('a','2')})² = (${hh} cm)² + (${a/2} cm)² = ${hh*hh} cm² + ${a*a/4} cm² = ${hs2} cm²</div><div>${HS} = √${hs2} cm ${Number.isInteger(hs)?'=':'≈'} <b>${fmt(hs)} cm</b></div>`};}},
  {st:7,pts:1,gen:t7len},
  {st:7,pts:2,gen:t7tri},
  {st:8,pts:2,gen(){return t8min(s8gen(M8E));}}
@@ -2108,7 +2110,7 @@ const STATIONS={
  {title:'Experiment: Strecken im Koordinatensystem',render:koordExperiment},
  {title:'Vom Vektor zur Länge',render(body,done){
    videoBlock(body,'s7','<b>Optional:</b> Schau dir ein Erklärvideo zur Länge einer Strecke im Koordinatensystem (Betrag eines Vektors) an.');
-   body.append(h('div',{class:'info',html:`Erinnerung an die 8. Klasse: Der Vektor ${vec('PQ')} führt von P nach Q. Seine Koordinaten berechnest du mit „Spitze minus Fuß“: ${vec('PQ')} = ${cvec('x<sub>Q</sub> − x<sub>P</sub>','y<sub>Q</sub> − y<sub>P</sub>')}. Im Experiment waren das die gestrichelten Katheten.`}));
+   body.append(h('div',{class:'info',html:`Erinnerung an die 7. Klasse: Der Vektor ${vec('PQ')} führt von P nach Q. Seine Koordinaten berechnest du mit „Spitze minus Fuß“: ${vec('PQ')} = ${cvec('x<sub>Q</sub> − x<sub>P</sub>','y<sub>Q</sub> − y<sub>P</sub>')}. Im Experiment waren das die gestrichelten Katheten.`}));
    body.append(h('div',{html:s7fig([['P',[1,2]],['Q',[5,5]]],{segs:[{a:[1,2],b:[5,2],col:'#16a34a',dash:true},{a:[5,2],b:[5,5],col:'#ea580c',dash:true},{a:[1,2],b:[5,5],col:'#2563eb',arrow:true}],rights:[{V:[5,2],p1:[1,2],p2:[5,5]}]})}));
    guided(body,[
     {type:'mc',q:`Gegeben sind ${ptS('P',1,2)} und ${ptS('Q',5,5)}. Welche Koordinaten hat ${vec('PQ')}?`,options:[cvec(4,3),cvec('−4','−3'),cvec(6,7),cvec(3,4)],correct:0,explain:`${vec('PQ')} = ${cvec('5 − 1','5 − 2')} = ${cvec(4,3)}`,hint:'Spitze (Q) minus Fuß (P), getrennt für x und y.'},
@@ -2232,6 +2234,7 @@ const STATIONS={
 };
 
 /* ====== Zusatzaufgaben (freiwillig, ohne Prüfung; Tipp und Lösung zum Aufklappen) ====== */
+// vor: Stoff aus einem anderen Lernbereich, der für die Aufgabe schon behandelt sein muss (wird an der Aufgabe angezeigt)
 const EXTRA={
 1:[
  {n:'leicht',q:`Im Dreieck KLM liegt der rechte Winkel bei L. Gib die Hypotenuse an und formuliere den Satz des Pythagoras für dieses Dreieck.`,
@@ -2278,9 +2281,9 @@ const EXTRA={
   tip:`Rechne zuerst alle Längen in dieselbe Einheit um, z. B. in cm.`,
   sol:`<div>2,4 dm = 24 cm; 70 mm = 7 cm</div><div>(7 cm)² + (24 cm)² = 49 cm² + 576 cm² = 625 cm² = (25 cm)²</div><div><b>Das Dreieck ist rechtwinklig.</b></div>`},
  {n:'standard',q:`Ein Seil ist durch Knoten in 30 gleich lange Abschnitte geteilt. Es soll so zu einem Dreieck gespannt werden, dass ein rechter Winkel entsteht. Wie viele Abschnitte muss jede Seite haben?`,
-  tip:`Gesucht ist ein pythagoräisches Zahlentripel mit der Summe 30. Probiere bekannte Tripel aus.`,
+  tip:`Gesucht ist ein pythagoreisches Zahlentripel mit der Summe 30. Probiere bekannte Tripel aus.`,
   sol:`<div>(3; 4; 5): Summe 12 – Vielfache haben die Summe 24, 36, … – passt nicht.</div><div>(5; 12; 13): 5 + 12 + 13 = 30 ✓; 5² + 12² = 25 + 144 = 169 = 13²</div><div><b>5, 12 und 13 Abschnitte</b></div>`},
- {n:'plus',q:`Ein Dreieck hat die Seitenlängen x cm, (x + 7) cm und (x + 8) cm. Für welchen Wert von x ist es rechtwinklig?`,
+ {n:'plus',vor:'quadratische Gleichungen',q:`Ein Dreieck hat die Seitenlängen x cm, (x + 7) cm und (x + 8) cm. Für welchen Wert von x ist es rechtwinklig?`,
   tip:`Die längste Seite ist (x + 8) cm. Stelle die Gleichung x² + (x + 7)² = (x + 8)² auf und löse sie.`,
   sol:`<div>x² + (x + 7)² = (x + 8)²</div><div>x² + x² + 14x + 49 = x² + 16x + 64</div><div>x² − 2x − 15 = 0 ⇒ (x − 5)(x + 3) = 0</div><div>x = 5 (x = −3 entfällt, da Längen positiv sind)</div><div><b>x = 5</b>: Seiten 5 cm, 12 cm, 13 cm</div>`}
 ],
@@ -2331,7 +2334,7 @@ const EXTRA={
  {n:'standard',q:`Eine Sporthalle ist 27 m lang, 15 m breit und 7 m hoch. Ein WLAN-Router hängt in einer oberen Ecke. Sein Signal reicht 30 m weit. Erreicht es jede Stelle der Halle?`,
   tip:`Die am weitesten entfernte Stelle ist die gegenüberliegende untere Ecke. Berechne die Raumdiagonale.`,
   sol:`<div>d² = (27 m)² + (15 m)² + (7 m)² = 729 m² + 225 m² + 49 m² = 1003 m²</div><div>d ≈ 31,67 m &gt; 30 m ⇒ <b>Nein</b>, die gegenüberliegende Ecke wird nicht erreicht.</div>`},
- {n:'standard',q:`Eine gerade quadratische Pyramide hat die Grundkante a = 10 cm und die Höhe h = 12 cm. Berechne die Seitenflächenhöhe h<sub>a</sub>, die Seitenkante s (zwei Nachkommastellen) und den Oberflächeninhalt.`,
+ {n:'standard',vor:'Oberflächeninhalt der Pyramide',q:`Eine gerade quadratische Pyramide hat die Grundkante a = 10 cm und die Höhe h = 12 cm. Berechne die Seitenflächenhöhe h<sub>a</sub>, die Seitenkante s (zwei Nachkommastellen) und den Oberflächeninhalt.`,
   tip:`Stützdreieck MES: h<sub>a</sub>² = h² + (a/2)². Stützdreieck BES: s² = h<sub>a</sub>² + (a/2)².`,
   sol:`<div>h<sub>a</sub>² = (12 cm)² + (5 cm)² = 169 cm² ⇒ <b>h<sub>a</sub> = 13 cm</b></div><div>s² = (13 cm)² + (5 cm)² = 194 cm² ⇒ s ≈ <b>13,93 cm</b></div><div>O = (10 cm)² + 4 · ${HALF} · 10 cm · 13 cm = 100 cm² + 260 cm² = <b>360 cm²</b></div>`},
  {n:'standard',q:`Eine gerade Pyramide hat eine rechteckige Grundfläche mit a = 12 cm und b = 8 cm. Ihre Höhe ist 9 cm. Berechne h<sub>a</sub>, h<sub>b</sub> und die Seitenkante s (zwei Nachkommastellen).`,
@@ -2371,7 +2374,7 @@ const EXTRA={
  {n:'standard',q:`Die Punkte C<sub>n</sub>(x | x + 1) liegen auf der Geraden g. Mit ${ptS('A',0,0)} und ${ptS('B',6,0)} bilden sie Dreiecke ABC<sub>n</sub>. Für welchen Wert von x ist das Dreieck gleichschenklig mit der Basis ${ov('AB')}? Berechne für dieses Dreieck die Schenkellänge und den Flächeninhalt.`,
   tip:`Setze ${len('AC<sub>n</sub>')}² = ${len('BC<sub>n</sub>')}².`,
   sol:`<div>${len('AC<sub>n</sub>')}² = x² + (x + 1)²; ${len('BC<sub>n</sub>')}² = (x − 6)² + (x + 1)²</div><div>x² = (x − 6)² ⇒ 0 = −12x + 36 ⇒ <b>x = 3</b>; C<sub>0</sub>(3 | 4)</div><div>Schenkel: ${len('AC<sub>0</sub>')} = ${sq('3² + 4²')} LE = <b>5 LE</b></div><div>A = ${HALF} · 6 LE · 4 LE = <b>12 FE</b></div>`},
- {n:'plus',q:`${ptS('A',2,-1)} und die Punkte C<sub>n</sub>(x | −0,5x + 4) auf der Geraden g sind gegenüberliegende Eckpunkte von Rauten AB<sub>n</sub>C<sub>n</sub>D<sub>n</sub>. Die Diagonale ${ov('B<sub>n</sub>D<sub>n</sub>')} ist immer 4 LE lang. Für welche Werte von x ist die Raute ein Quadrat? Gib die Seitenlänge des Quadrats an.`,
+ {n:'plus',vor:'quadratische Gleichungen',q:`${ptS('A',2,-1)} und die Punkte C<sub>n</sub>(x | −0,5x + 4) auf der Geraden g sind gegenüberliegende Eckpunkte von Rauten AB<sub>n</sub>C<sub>n</sub>D<sub>n</sub>. Die Diagonale ${ov('B<sub>n</sub>D<sub>n</sub>')} ist immer 4 LE lang. Für welche Werte von x ist die Raute ein Quadrat? Gib die Seitenlänge des Quadrats an.`,
   tip:`Eine Raute ist ein Quadrat, wenn beide Diagonalen gleich lang sind: ${len('AC<sub>n</sub>')} = 4 LE.`,
   sol:`<div>${len('AC<sub>n</sub>')}² = [(x − 2)² + (−0,5x + 5)²] LE² = (1,25x² − 9x + 29) LE²</div><div>1,25x² − 9x + 29 = 16 ⇒ 1,25x² − 9x + 13 = 0</div><div>x = ${fr('9 ± '+sq('81 − 65'),'2,5')} = ${fr('9 ± 4','2,5')} ⇒ <b>x = 2</b> oder <b>x = 5,2</b></div><div>Seitenlänge: a² + a² = (4 LE)² ⇒ a = 2√2 LE ≈ <b>2,83 LE</b></div>`},
  {n:'plus',q:`Die Punkte B<sub>n</sub>(x | 2x − 3) liegen auf der Geraden g. Gegeben ist ${ptS('A',5,6)}. Berechne die kürzeste Streckenlänge ${len('AB<sub>0</sub>')} und zeige, dass ${ov('AB<sub>0</sub>')} senkrecht auf g steht.`,
@@ -2414,7 +2417,7 @@ const XNIV={leicht:nivLabel('leicht'),standard:nivLabel('standard'),plus:nivLabe
 function extraList(n){
   const box=h('div');
   EXTRA[n].forEach((a,i)=>box.append(h('div',{class:'xa'},
-    h('p',{class:'xh',html:`<b>Aufgabe ${i+1}</b> <span class="xniv">${XNIV[a.n]}</span>`}),h('div',{html:a.q}),
+    h('p',{class:'xh',html:`<b>Aufgabe ${i+1}</b> <span class="xniv">${XNIV[a.n]}</span>${a.vor?` <span class="xniv">· Voraussetzung: ${a.vor}</span>`:''}`}),h('div',{html:a.q}),
     h('details',{class:'xtip'},h('summary',{},'💡 Tipp anzeigen'),h('div',{class:'hint',html:a.tip})),
     h('details',{class:'xsol'},h('summary',{},'✅ Lösung anzeigen'),h('div',{class:'sol',html:a.sol})))));
   return box;
@@ -2433,7 +2436,7 @@ function extraPage(){
   const cb=h('input',{type:'checkbox',id:'xprSol'});
   app.append(h('div',{class:'card'},h('label',{for:'xprSol',style:'cursor:pointer'},cb,' Tipps und Lösungen mitdrucken'),h('br'),h('button',{class:'btn',type:'button',onclick:()=>{
     const pa=document.getElementById('printArea'),ws=cb.checked;
-    pa.innerHTML='<h2>Zusatzaufgaben · Rechtwinklige Dreiecke</h2>'+ks.map(k=>`<h3>${extraTitle(k)}</h3>`+EXTRA[k].map((a,i)=>`<div class="xa"><p><b>Aufgabe ${i+1}</b> (${a.n})</p><div>${a.q}</div>${ws?`<div class="hint">Tipp: ${a.tip}</div><div class="sol">${a.sol}</div>`:''}</div>`).join('')).join('');
+    pa.innerHTML='<h2>Zusatzaufgaben · Rechtwinklige Dreiecke</h2>'+ks.map(k=>`<h3>${extraTitle(k)}</h3>`+EXTRA[k].map((a,i)=>`<div class="xa"><p><b>Aufgabe ${i+1}</b> (${a.n}${a.vor?`; Voraussetzung: ${a.vor}`:''})</p><div>${a.q}</div>${ws?`<div class="hint">Tipp: ${a.tip}</div><div class="sol">${a.sol}</div>`:''}</div>`).join('')).join('');
     document.body.classList.add('printing');const end=()=>document.body.classList.remove('printing');window.addEventListener('afterprint',end,{once:true});window.print();setTimeout(end,4000);
   }},'🖨 Drucken / Als PDF sichern')));
   fx(app,'view');
