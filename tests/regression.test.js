@@ -176,8 +176,10 @@ test('3 Station 1 Einstieg: Mehrfachklicks zählen pro Grafik nur einmal', async
   assert.equal((await stepTitles()).length, 1, 'Einstieg noch nicht abgeschlossen');
   await clickSide(2, 4);
   await page.clock.runFor(1000);
+  assert.equal(await page.locator('.merk.heft').count(), 1, 'nach der dritten Grafik erscheint das Beispiel fürs Heft');
+  await page.getByRole('button', { name: /Steht im Heft/ }).click();
   const titles = await stepTitles();
-  assert.equal(titles.length, 2, 'erst nach der dritten Grafik geht es weiter');
+  assert.equal(titles.length, 2, 'danach geht es weiter');
   assert.match(titles[1], /Experiment/);
   assert.equal(JSON.parse(await stored(page)).prog['1'], 1);
   await ctx.close();
@@ -366,8 +368,7 @@ test('9 Erklärvideos: ohne Klick keine Verbindung zu YouTube/Google, nach Klick
 test('9b Eigene Erklärvideos: je Schritt jeder Station eines, Dateien vorhanden, laden erst beim Abspielen', async () => {
   const ctx = await newCtx(); const page = await open(ctx);
   const benutzt = new Set();
-  for (const g of ['1', '2']) {
-    await page.goto(URL + '?wpfg=' + g);
+  {
     const { clips, schritte } = await page.evaluate(() => ({ clips: CLIPS, schritte: Object.fromEntries(Object.keys(STATIONS).map(k => [k, STATIONS[k].steps.length])) }));
     assert.deepEqual(Object.keys(clips), Object.keys(schritte));
     for (const n of Object.keys(schritte)) {
@@ -379,8 +380,6 @@ test('9b Eigene Erklärvideos: je Schritt jeder Station eines, Dateien vorhanden
         assert.deepEqual(v, [['videos/' + c.datei + '.mp4', 'none']]);
       }
     }
-    // „Betrag eines Vektors“ gehört nur zu WPFG I
-    assert.equal(clips[7][1].datei.endsWith('ohne-betrag'), g === '2'); assert.equal(clips[7][4].datei.endsWith('ohne-betrag'), g === '2');
   }
   // keine verwaisten Dateien im Ordner videos/
   const da = fs.readdirSync(path.resolve(__dirname, '..', 'videos')).filter(f => f.endsWith('.mp4')).map(f => f.slice(0, -4));
@@ -392,6 +391,41 @@ test('9b Eigene Erklärvideos: je Schritt jeder Station eines, Dateien vorhanden
 });
 
 /* ---------- Prüfliste A4–A6: Angaben und Schreibweise ---------- */
+test('9c WPFG II/III: kein einziges Video, Hinweis „Im Aufbau“ auf jeder Seite', async () => {
+  const ctx = await newCtx(); const page = await openUrl(ctx, '?lehrer=1&wpfg=2');
+  const r = await page.evaluate(() => {
+    const out = [], hinweis = () => getComputedStyle(document.getElementById('imAufbau')).display !== 'none';
+    const pruefe = wo => { if (app.querySelector('video,iframe,.vlink') || /Erklärvideo|YouTube|beim Video/i.test(app.textContent)) out.push('Video: ' + wo); if (!hinweis()) out.push('Hinweis fehlt: ' + wo); };
+    for (const n of Object.keys(STATIONS)) for (let k = 0; k < STATIONS[n].steps.length; k++) { state.prog = { [n]: k }; station(+n); document.querySelectorAll('section.step.done button').forEach(b => b.click()); pruefe(n + '/' + k); }
+    home(); pruefe('Übersicht'); merkheft(); pruefe('Merkheft'); extraPage(); pruefe('Zusatz');
+    return out;
+  });
+  assert.deepEqual(r, []);
+  await page.goto(URL + '?wpfg=1'); assert.equal(await page.locator('#imAufbau').isVisible(), false);
+  await ctx.close();
+});
+
+test('9d Hefteinträge: Teile a), b) … mit Skizzen, Beispiele „Ins Heft“ nach dem Schritt und in der Übersicht', async () => {
+  const ctx = await newCtx(); const page = await open(ctx);
+  const r = await page.evaluate(() => {
+    const alle = Object.keys(MERK).map(n => MERK[n].html).concat(Object.keys(HEFT).map(heftAlle));
+    return { ohne: Object.keys(MERK).filter(n => !/class="mth">a\) /.test(MERK[n].html) || !/<svg/.test(MERK[n].html)), kaputt: alle.filter(t => /undefined|NaN|\[object/.test(t)).length,
+      heft: Object.fromEntries(Object.entries(HEFT).map(([n, v]) => [n, Object.keys(v).join('')])), titel: Object.entries(HEFT).every(([n, v]) => Object.keys(v).every(k => STATIONS[n].steps[k])) };
+  });
+  assert.deepEqual(r, { ohne: [], kaputt: 0, heft: { 1: '03', 2: '123', 4: '123', 5: '12', 6: '1234', 7: '123', 8: '12' }, titel: true });
+  // Station 1, Schritt 1 lösen: Beispiel erscheint, der nächste Schritt erst nach „Steht im Heft“; der Schritt ist schon gespeichert
+  await page.evaluate(() => { STATIONS[1].steps[0].render = (b, done) => { const x = document.createElement('button'); x.id = 'loesen'; x.onclick = done; b.append(x); }; station(1); document.getElementById('loesen').click(); });
+  await page.locator('.merk.heft').waitFor();
+  assert.equal(await page.locator('section.step').count(), 1);
+  assert.equal(JSON.parse(await stored(page)).prog['1'], 1);
+  await page.getByRole('button', { name: /Steht im Heft/ }).click();
+  assert.equal(await page.locator('section.step').count(), 2);
+  await page.evaluate(() => { state[1] = { score: 3, date: 'x', code: '1' }; merkheft(); });
+  await page.locator('.hbsp summary').click();
+  assert.match(await page.locator('.hbsp').textContent(), /Begründung mit Termen/);
+  await ctx.close();
+});
+
 test('10 Station 6 nennt h = 4 cm; kein Skalarprodukt; Wurzeln mit Wurzelstrich', async () => {
   const ctx = await newCtx(); const page = await open(ctx);
   const r = await page.evaluate(() => {
@@ -456,9 +490,10 @@ const inhalt = page => page.evaluate(() => {
   return d.textContent;
 });
 
-test('14 WPFG I bleibt Standard: kein Umschalter für die Klasse, Inhalte unverändert', async () => {
+test('14 WPFG I bleibt Standard, Umschalter auch für die Klasse', async () => {
   const ctx = await newCtx(); const page = await open(ctx);
-  assert.equal(await page.locator('.wsw').count(), 0);
+  assert.equal(await page.locator('.wsw button[aria-pressed="true"]').textContent(), 'WPFG I');
+  assert.match(await page.title(), /WPFG I\)/);
   assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
   assert.deepEqual(await page.evaluate(() => [KEY, A9.length, A9MAX, A9PASS, EXTRA[7].length, A9.some(a => a.st === 8)]), [KEY, 12, 18, 9, 6, true]);
   assert.match(await inhalt(page), /Betrag/);
@@ -470,7 +505,8 @@ test('14 WPFG I bleibt Standard: kein Umschalter für die Klasse, Inhalte unver�
 
 test('15 WPFG II/III: kein Betrag, Station 8 verpflichtend und im Abschluss-Check', async () => {
   const ctx = await newCtx(); const page = await openUrl(ctx, '?wpfg=2');
-  assert.equal(await page.locator('.wsw').count(), 0, 'Umschalter nur in der Lehrkraft-Ansicht');
+  assert.equal(await page.locator('.wsw button[aria-pressed="true"]').textContent(), 'II/III');
+  assert.match(await page.title(), /WPFG II\/III\)/);
   assert.equal(await page.locator('#wpfgTag').textContent(), 'II/III');
   assert.doesNotMatch(await inhalt(page), /Betrag/);
   const r = await page.evaluate(() => {
@@ -497,17 +533,34 @@ test('16 Lehrkraft-Ansicht: Umschalter wechselt Gruppe, behält Ansicht, merkt A
   assert.match(await page.locator('h2').textContent(), /^Station 7: Koordinatensystem: Strecken, Rechtwinkligkeit$/);
   assert.equal(await page.evaluate(() => (state.prog || {})[2]), undefined, 'eigener Fortschritt');
   await page.evaluate(() => home());
-  assert.match(await page.locator('.klink').textContent(), /index\.html\?wpfg=2$/);
+  assert.equal(await page.locator('.klink').count(), 0, 'kein eigener Link für II/III');
+  assert.equal(await page.evaluate(() => location.search), '?lehrer=1');
   assert.match(await page.locator('.card.teacher').textContent(), /18 von 18/);
-  // Auswahl bleibt ohne Parameter erhalten, gilt aber nur in der Lehrkraft-Ansicht
+  // Auswahl bleibt ohne Parameter erhalten, auch ohne Lehrkraft-Ansicht
   await page.goto(URL + '?lehrer=1'); assert.equal(await gewaehlt(), 'II/III');
-  await page.goto(URL); assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
+  await page.goto(URL); assert.equal(await page.locator('#wpfgTag').textContent(), 'II/III');
   // Zurücksetzen in II/III lässt den Fortschritt von I stehen
   await page.goto(URL + '?wpfg=2'); await page.evaluate(() => resetAll());
   assert.equal(JSON.parse(await stored(page)).prog['2'], 1);
   await page.goto(URL + '?lehrer=1');
   await Promise.all([page.waitForEvent('load'), page.locator('.wsw button', { hasText: 'WPFG I' }).first().click()]);
   assert.equal(await gewaehlt(), 'WPFG I');
+  await ctx.close();
+});
+
+test('17 Schüleransicht: Wechsel aus einer Station, die in der anderen Gruppe noch gesperrt ist, führt zur Übersicht', async () => {
+  const ctx = await newCtx(); const page = await open(ctx, { 1: { score: 3, date: 'x', code: '1' } });
+  await page.evaluate(() => station(2));
+  const wechsel = async g => Promise.all([page.waitForEvent('load'), page.locator('.wsw button', { hasText: g }).first().click()]);
+  await wechsel('II/III');
+  assert.equal(await page.evaluate(() => location.search), '');
+  assert.match(await page.locator('h2').textContent(), /^Rechtwinklige Dreiecke$/);
+  assert.match(await page.locator('#app').textContent(), /0 von 9 Stationen geschafft/);
+  await wechsel('WPFG I');
+  assert.match(await page.locator('#app').textContent(), /1 von 9 Stationen geschafft/);
+  // alter Klassenlink öffnet weiter II/III, der Umschalter kommt trotzdem davon weg
+  await page.goto(URL + '?wpfg=2'); assert.equal(await page.locator('#wpfgTag').textContent(), 'II/III');
+  await wechsel('WPFG I'); assert.equal(await page.locator('#wpfgTag').textContent(), 'I');
   await ctx.close();
 });
 
