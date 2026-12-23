@@ -4,7 +4,7 @@ Interaktiver Lernpfad für die **9. Jahrgangsstufe, Wahlpflichtfächergruppe I (
 
 > **Status: für den Unterricht freigegeben** (Lehrkraft, 22.12.2026). Noch offen sind die Abnahme der Erklärvideos und die datenschutzrechtliche Klärung des Hostings (siehe „Noch offen“).
 
-Die Seite besteht aus **einer einzigen Datei** (`index.html`) ohne Abhängigkeiten, Build-Schritte oder Server. Nur die eigenen Erklärvideos zu Station 1 liegen daneben im Ordner `videos/`. Sie läuft im Browser, auch auf dem iPad.
+Die Seite besteht aus **einer einzigen Datei** (`index.html`) ohne Abhängigkeiten, Build-Schritte oder Server. Nur die eigenen Erklärvideos liegen daneben im Ordner `videos/`. Sie läuft im Browser, auch auf dem iPad.
 
 ## Aufbau jeder Station
 
@@ -48,7 +48,7 @@ Im Kopf der Seite gibt es eine Übersicht aller Merkheft-Einträge zum Nachlesen
 
 - [x] **Freigabe** der Stationen 1–9 und der Zusatzstation durch die Lehrkraft (22.12.2026)
 - [ ] **Hosting und Datenschutz:** klären, ob GitHub Pages für den Einsatz in der Klasse nach KDG zulässig ist.
-- [ ] **Eigene Erklärvideos zu Station 1 abnehmen:** sieben Videos, eines je Schritt (siehe „Eigene Erklärvideos“).
+- [ ] **Eigene Erklärvideos abnehmen:** 61 Videos, eines je Schritt aller Stationen (siehe „Eigene Erklärvideos“).
 - [ ] **YouTube-Videos prüfen:** Für die Stationen 1–8 sind Videos aus der YouTube-Suche eingetragen (je eine Alternative als Kommentar in `VIDEOS`). Sie sind noch **nicht angesehen und geprüft**. Inhaltliche Lücken: Station 5 behandelt nur die quadratische Ergänzung (ohne Pythagoras), Station 6 nur Quader und Würfel (ohne Pyramide und Zylinder).
 
   | Station | Video-ID | Alternative |
@@ -89,7 +89,7 @@ Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG
 
 ## Nutzung
 
-**Lokal:** `index.html` im Browser öffnen. Für die Videos zu Station 1 muss der Ordner `videos/` daneben liegen; ohne ihn funktioniert alles andere weiter.
+**Lokal:** `index.html` im Browser öffnen. Für die eigenen Erklärvideos muss der Ordner `videos/` daneben liegen; ohne ihn funktioniert alles andere weiter.
 
 **Über GitHub Pages:** im Repository unter *Settings → Pages* den Branch `main` und den Ordner `/ (root)` auswählen. Die Seite ist danach unter `https://<benutzername>.github.io/<repository>/` erreichbar.
 
@@ -107,9 +107,9 @@ Abgeglichen am 22.12.2026 mit „Mathematik 9“ (Westermann, Ausgabe 2016, WPFG
 
 ## Eigene Erklärvideos
 
-Station 1 hat zu jedem ihrer sieben Schritte ein eigenes Erklärvideo (zusammen rund 12 Minuten, 21 MB, mit Untertiteln, Stimme künstlich erzeugt). Die Videos liegen als MP4 mit gleichnamigem Vorschaubild (JPG) im Ordner `videos/` und kommen vom selben Server wie die Seite. Ein Video wird erst beim Abspielen geladen.
+Jeder Schritt der Stationen 1–8, des Abschluss-Checks und der Zusatzstation hat ein eigenes Erklärvideo (61 Videos, zusammen rund 82 Minuten, 120 MB, mit Untertiteln, Stimme künstlich erzeugt). Die Videos liegen als MP4 mit gleichnamigem Vorschaubild (JPG) im Ordner `videos/` und kommen vom selben Server wie die Seite. Ein Video wird erst beim Abspielen geladen.
 
-Eingetragen sind sie in der Konfiguration `CLIPS` am Anfang des Skripts, je Station in der Reihenfolge der Schritte. Weitere Stationen lassen sich dort ergänzen, Schritte ohne Video erhalten `null`.
+Eingetragen sind sie in der Konfiguration `CLIPS` am Anfang des Skripts, je Station in der Reihenfolge der Schritte. Schritte ohne Video erhalten `null`. In Station 7 gibt es zu den Schritten 2 und 5 je eine eigene Fassung für WPFG II/III ohne den Betrag eines Vektors (Dateiname endet auf `ohne-betrag`).
 
 Die Videos nutzen eigene Farben (a orange, b grün, c lila), die von den Grafiken im Lernpfad abweichen.
 

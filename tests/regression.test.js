@@ -363,22 +363,31 @@ test('9 Erklärvideos: ohne Klick keine Verbindung zu YouTube/Google, nach Klick
   await ctx.close();
 });
 
-test('9b Eigene Erklärvideos: je Schritt von Station 1 eines, Dateien vorhanden, laden erst beim Abspielen', async () => {
+test('9b Eigene Erklärvideos: je Schritt jeder Station eines, Dateien vorhanden, laden erst beim Abspielen', async () => {
   const ctx = await newCtx(); const page = await open(ctx);
-  const clips = await page.evaluate(() => CLIPS);
-  assert.equal(clips[1].length, await page.evaluate(() => STATIONS[1].steps.length));
-  for (const c of clips[1]) for (const e of ['.mp4', '.jpg']) assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'videos', c.datei + e)), c.datei + e);
-  for (let i = 0; i < clips[1].length; i++) {
-    await page.evaluate(k => { state.prog = { 1: k }; station(1); }, i);
-    const v = page.locator('section.step:not(.done) video');
-    assert.equal(await v.count(), 1);
-    assert.equal(await v.getAttribute('src'), 'videos/' + clips[1][i].datei + '.mp4');
-    assert.equal(await v.getAttribute('preload'), 'none');
+  const benutzt = new Set();
+  for (const g of ['1', '2']) {
+    await page.goto(URL + '?wpfg=' + g);
+    const { clips, schritte } = await page.evaluate(() => ({ clips: CLIPS, schritte: Object.fromEntries(Object.keys(STATIONS).map(k => [k, STATIONS[k].steps.length])) }));
+    assert.deepEqual(Object.keys(clips), Object.keys(schritte));
+    for (const n of Object.keys(schritte)) {
+      assert.equal(clips[n].length, schritte[n], 'Station ' + n);
+      for (let i = 0; i < schritte[n]; i++) {
+        const c = clips[n][i]; benutzt.add(c.datei);
+        for (const e of ['.mp4', '.jpg']) assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'videos', c.datei + e)), c.datei + e);
+        const v = await page.evaluate(([n, k]) => { state.prog = { [n]: k }; station(n); return [...document.querySelectorAll('section.step:not(.done) video')].map(x => [x.getAttribute('src'), x.getAttribute('preload')]); }, [+n, i]);
+        assert.deepEqual(v, [['videos/' + c.datei + '.mp4', 'none']]);
+      }
+    }
+    // „Betrag eines Vektors“ gehört nur zu WPFG I
+    assert.equal(clips[7][1].datei.endsWith('ohne-betrag'), g === '2'); assert.equal(clips[7][4].datei.endsWith('ohne-betrag'), g === '2');
   }
+  // keine verwaisten Dateien im Ordner videos/
+  const da = fs.readdirSync(path.resolve(__dirname, '..', 'videos')).filter(f => f.endsWith('.mp4')).map(f => f.slice(0, -4));
+  assert.deepEqual(da.sort(), [...benutzt].sort());
+  await page.evaluate(() => { state.prog = { 1: 2 }; station(1); });
   await page.locator('section.step.done').first().getByRole('button', { name: 'Noch einmal ansehen' }).click();
   assert.equal(await page.locator('section.step.done video').count(), 1);
-  await page.evaluate(() => station(2));
-  assert.equal(await page.locator('video').count(), 0);
   await ctx.close();
 });
 
